@@ -1,0 +1,19 @@
+{
+    "name": "Census.Editor",
+    "rootNamespace": "Census.Editor",
+    "references": [
+        "Census.Core",
+        "Census.Game"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
