@@ -40,5 +40,13 @@ namespace Census.Core.Tests
             var missing = LoadMap().PixelCountByProvince().Where(kv => kv.Value == 0).Select(kv => kv.Key).ToArray();
             Assert.That(missing, Is.Empty, "Provinces missing from the map: " + string.Join(", ", missing));
         }
+
+        [Test]
+        public void IdMap_NeighboursMatchProvincesJson()
+        {
+            var report = MapValidator.Validate(LoadMap());
+            Assert.That(report.MissingNeighbors.Concat(report.ExtraNeighbors), Is.Empty,
+                string.Join("\n", report.Problems()));
+        }
     }
 }

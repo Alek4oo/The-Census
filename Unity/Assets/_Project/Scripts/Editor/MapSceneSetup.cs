@@ -60,7 +60,7 @@ namespace Census.Editor
             if (game.GetComponent<GameBootstrap>() == null)
                 game.AddComponent<GameBootstrap>();
 
-            var camera = Object.FindFirstObjectByType<Camera>();
+            var camera = Object.FindAnyObjectByType<Camera>();
             if (camera == null)
             {
                 var camObject = FindOrCreate("Main Camera");

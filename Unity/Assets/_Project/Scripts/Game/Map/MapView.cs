@@ -35,7 +35,7 @@ namespace Census.Game.Map
         {
             _renderer = GetComponent<SpriteRenderer>();
             if (bootstrap == null)
-                bootstrap = FindFirstObjectByType<GameBootstrap>();
+                bootstrap = FindAnyObjectByType<GameBootstrap>();
 
             if (bootstrap == null || bootstrap.Provinces == null)
             {
@@ -57,7 +57,7 @@ namespace Census.Game.Map
         {
             if (mapCamera == null)
                 mapCamera = Camera.main;
-            _uiDocuments = FindObjectsByType<UIDocument>(FindObjectsSortMode.None);
+            _uiDocuments = FindObjectsByType<UIDocument>();
         }
 
         private void Update()

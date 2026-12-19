@@ -30,7 +30,7 @@ namespace Census.Game.Map
         {
             _camera = GetComponent<Camera>();
             if (mapView == null)
-                mapView = FindFirstObjectByType<MapView>();
+                mapView = FindAnyObjectByType<MapView>();
             if (map == null && mapView != null)
                 map = mapView.GetComponent<SpriteRenderer>();
             if (map == null)

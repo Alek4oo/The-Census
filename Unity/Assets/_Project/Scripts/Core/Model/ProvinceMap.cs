@@ -75,5 +75,38 @@ namespace Census.Core.Model
                     counts[p.Id]++;
             return counts;
         }
+
+        /// <summary>
+        /// Pairs of provinces whose pixels touch (left-right or up-down), with the number of touching
+        /// pixel edges. Keys are (smaller id, larger id). Sea and foreign land are ignored.
+        /// </summary>
+        public IReadOnlyDictionary<(int, int), int> ProvinceContacts()
+        {
+            var contacts = new Dictionary<(int, int), int>();
+            for (var y = 0; y < Height; y++)
+            {
+                for (var x = 0; x < Width; x++)
+                {
+                    var here = _colors[y * Width + x];
+                    if (x + 1 < Width)
+                        AddContact(contacts, here, _colors[y * Width + x + 1]);
+                    if (y + 1 < Height)
+                        AddContact(contacts, here, _colors[(y + 1) * Width + x]);
+                }
+            }
+            return contacts;
+        }
+
+        private void AddContact(Dictionary<(int, int), int> contacts, int colorA, int colorB)
+        {
+            if (colorA == colorB
+                || !_provinces.TryGetByColor(colorA, out var a)
+                || !_provinces.TryGetByColor(colorB, out var b))
+                return;
+
+            var pair = a.Id < b.Id ? (a.Id, b.Id) : (b.Id, a.Id);
+            contacts.TryGetValue(pair, out var count);
+            contacts[pair] = count + 1;
+        }
     }
 }

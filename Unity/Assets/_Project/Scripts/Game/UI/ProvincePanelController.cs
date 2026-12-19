@@ -38,7 +38,7 @@ namespace Census.Game.UI
             }
 
             if (mapView == null)
-                mapView = FindFirstObjectByType<MapView>();
+                mapView = FindAnyObjectByType<MapView>();
             if (mapView != null)
                 mapView.ProvinceSelected += Show;
 
