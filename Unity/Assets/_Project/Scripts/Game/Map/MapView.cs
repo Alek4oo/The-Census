@@ -82,7 +82,7 @@ namespace Census.Game.Map
         }
 
         /// <summary>True if a visible UI Toolkit element is under the screen position.</summary>
-        private bool IsPointerOverUi(Vector2 screenPosition)
+        public bool IsPointerOverUi(Vector2 screenPosition)
         {
             foreach (var document in _uiDocuments)
             {

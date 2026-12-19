@@ -9,15 +9,16 @@ using UnityEngine.UIElements;
 namespace Census.Editor
 {
     /// <summary>
-    /// Menu Census → Setup Map Scene: builds the map part of Main.unity (map sprite with MapView,
-    /// camera, GameBootstrap, province panel). Safe to run again: it reuses objects that already exist.
+    /// Menu Census → Setup Map Scene: builds the map part of Main.unity (map sprite with MapView and
+    /// highlight, camera with MapCameraController, GameBootstrap, province panel).
+    /// Safe to run again: it reuses objects that already exist.
     /// </summary>
     public static class MapSceneSetup
     {
         private const string ScenePath = "Assets/_Project/Scenes/Main.unity";
         private const string MapPath = "Assets/_Project/Art/Map/provinces_id.png";
-        private const string UnlitMaterialPath =
-            "Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Unlit-Default.mat";
+        private const string HighlightShaderName = "Census/MapHighlight";
+        private const string MapMaterialPath = "Assets/_Project/Art/Map/MapHighlight.mat";
         private const string ThemePath = "Assets/_Project/UI/CensusTheme.tss";
         private const string PanelSettingsPath = "Assets/_Project/UI/PanelSettings.asset";
         private const string ProvincePanelPath = "Assets/_Project/UI/ProvincePanel.uxml";
@@ -41,13 +42,15 @@ namespace Census.Editor
             if (renderer == null) // not "??": Unity objects use their own null check
                 renderer = map.AddComponent<SpriteRenderer>();
             renderer.sprite = sprite;
-            var unlit = AssetDatabase.LoadAssetAtPath<Material>(UnlitMaterialPath);
-            if (unlit != null)
-                renderer.sharedMaterial = unlit; // unlit: colours are shown exactly, no 2D lights needed
+            var material = LoadOrCreateMapMaterial();
+            if (material != null)
+                renderer.sharedMaterial = material; // unlit: colours are shown exactly, no 2D lights needed
             map.transform.position = Vector3.zero;
             var mapView = map.GetComponent<MapView>();
             if (mapView == null)
                 mapView = map.AddComponent<MapView>();
+            if (map.GetComponent<ProvinceHighlighter>() == null)
+                map.AddComponent<ProvinceHighlighter>();
 
             var game = FindOrCreate("Game");
             if (game.GetComponent<GameBootstrap>() == null)
@@ -64,6 +67,13 @@ namespace Census.Editor
             camera.orthographicSize = sprite.bounds.extents.y; // whole map height fits on screen
             camera.transform.position = new Vector3(0f, 0f, -10f);
             camera.backgroundColor = Color.black;
+            var cameraController = camera.GetComponent<MapCameraController>();
+            if (cameraController == null)
+                cameraController = camera.gameObject.AddComponent<MapCameraController>();
+            var serializedCamera = new SerializedObject(cameraController);
+            serializedCamera.FindProperty("map").objectReferenceValue = renderer;
+            serializedCamera.FindProperty("mapView").objectReferenceValue = mapView;
+            serializedCamera.ApplyModifiedPropertiesWithoutUndo();
 
             SetupProvincePanel(mapView);
 
@@ -94,6 +104,25 @@ namespace Census.Editor
             var serialized = new SerializedObject(controller);
             serialized.FindProperty("mapView").objectReferenceValue = mapView;
             serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static Material LoadOrCreateMapMaterial()
+        {
+            var material = AssetDatabase.LoadAssetAtPath<Material>(MapMaterialPath);
+            if (material != null)
+                return material;
+
+            var shader = Shader.Find(HighlightShaderName);
+            if (shader == null)
+            {
+                Debug.LogError($"Shader {HighlightShaderName} not found. Did it compile?");
+                return null;
+            }
+
+            material = new Material(shader);
+            AssetDatabase.CreateAsset(material, MapMaterialPath);
+            AssetDatabase.SaveAssets();
+            return material;
         }
 
         private static PanelSettings LoadOrCreatePanelSettings()
