@@ -2,6 +2,7 @@ using System;
 using Census.Core.Model;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
 
 namespace Census.Game.Map
 {
@@ -23,6 +24,7 @@ namespace Census.Game.Map
 
         private SpriteRenderer _renderer;
         private ProvinceMap _map;
+        private UIDocument[] _uiDocuments = Array.Empty<UIDocument>();
 
         private void Start()
         {
@@ -31,6 +33,7 @@ namespace Census.Game.Map
                 bootstrap = FindFirstObjectByType<GameBootstrap>();
             if (mapCamera == null)
                 mapCamera = Camera.main;
+            _uiDocuments = FindObjectsByType<UIDocument>(FindObjectsSortMode.None);
 
             if (bootstrap == null || bootstrap.Provinces == null)
             {
@@ -54,7 +57,11 @@ namespace Census.Game.Map
             if (mouse == null || !mouse.leftButton.wasPressedThisFrame)
                 return;
 
-            Select(ProvinceAtScreen(mouse.position.ReadValue()));
+            var screenPosition = mouse.position.ReadValue();
+            if (IsPointerOverUi(screenPosition))
+                return; // the click belongs to a panel, not to the province under it
+
+            Select(ProvinceAtScreen(screenPosition));
         }
 
         /// <summary>The province under a screen position, or null.</summary>
@@ -72,6 +79,28 @@ namespace Census.Game.Map
                 return null;
 
             return _map.ProvinceAt((int)(u * _map.Width), (int)(v * _map.Height));
+        }
+
+        /// <summary>True if a visible UI Toolkit element is under the screen position.</summary>
+        private bool IsPointerOverUi(Vector2 screenPosition)
+        {
+            foreach (var document in _uiDocuments)
+            {
+                if (document == null || !document.isActiveAndEnabled)
+                    continue;
+                var root = document.rootVisualElement;
+                if (root?.panel == null)
+                    continue;
+
+                // Input System screens have y = 0 at the bottom, UI Toolkit panels at the top.
+                var flipped = new Vector2(screenPosition.x, Screen.height - screenPosition.y);
+                var panelPosition = RuntimePanelUtils.ScreenToPanel(root.panel, flipped);
+                var picked = root.panel.Pick(panelPosition);
+                // The document root spans the whole screen; only real elements block the map.
+                if (picked != null && picked != root)
+                    return true;
+            }
+            return false;
         }
 
         private void Select(Province province)

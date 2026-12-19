@@ -1,0 +1,11 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="ProvincePanel.uss" />
+    <ui:VisualElement name="province-panel" class="province-panel">
+        <ui:VisualElement class="province-panel__header">
+            <ui:Label name="name" text="Province" class="province-panel__name" />
+            <ui:Button name="close" text="×" class="province-panel__close" />
+        </ui:VisualElement>
+        <ui:Label name="capital" text="Capital" class="province-panel__capital" />
+        <ui:Label name="resource" text="Resource: Grain" class="province-panel__row" />
+    </ui:VisualElement>
+</ui:UXML>
