@@ -83,5 +83,20 @@ namespace Census.Core.Tests
         {
             Assert.Throws<ArgumentException>(() => new ProvinceMap(3, 2, new int[5], Provinces));
         }
+
+        [TestCase(1, 0, MapColors.Sea)]
+        [TestCase(2, 1, MapColors.Foreign)]
+        [TestCase(1, 1, Blue)]
+        public void ColorKeyAt_ReturnsRawColour(int x, int y, int expected)
+        {
+            Assert.That(CreateMap().ColorKeyAt(x, y), Is.EqualTo(expected));
+        }
+
+        [TestCase(3, 0)]
+        [TestCase(0, -1)]
+        public void ColorKeyAt_OutsideMap_Throws(int x, int y)
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() => CreateMap().ColorKeyAt(x, y));
+        }
     }
 }

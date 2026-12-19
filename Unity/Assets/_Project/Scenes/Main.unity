@@ -131,6 +131,7 @@ GameObject:
   - component: {fileID: 258847184}
   - component: {fileID: 258847186}
   - component: {fileID: 258847187}
+  - component: {fileID: 258847188}
   m_Layer: 0
   m_Name: Map
   m_TagString: Untagged
@@ -239,6 +240,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8600913ca77c03146bd43af821074604, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Census.Game::Census.Game.Map.ProvinceHighlighter
+--- !u!114 &258847188
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 258847183}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26b2cf96ec5ca7e4e8d2fa20a38393ad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Census.Game::Census.Game.Map.MapPainter
+  palette:
+  - {r: 0.8235294, g: 0.72156864, b: 0.47058824, a: 1}
+  - {r: 0.654902, g: 0.74509805, b: 0.49411765, a: 1}
+  - {r: 0.83137256, g: 0.6039216, b: 0.44705883, a: 1}
+  - {r: 0.5529412, g: 0.70980394, b: 0.6666667, a: 1}
+  - {r: 0.80784315, g: 0.6117647, b: 0.63529414, a: 1}
+  - {r: 0.6862745, g: 0.63529414, b: 0.8, a: 1}
 --- !u!1 &410690517
 GameObject:
   m_ObjectHideFlags: 0

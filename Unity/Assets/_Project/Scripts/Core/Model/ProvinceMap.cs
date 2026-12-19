@@ -17,6 +17,9 @@ namespace Census.Core.Model
         public int Width { get; }
         public int Height { get; }
 
+        /// <summary>The provinces this map was built with.</summary>
+        public ProvinceRegistry Provinces => _provinces;
+
         public ProvinceMap(int width, int height, int[] colorKeys, ProvinceRegistry provinces)
         {
             if (width <= 0 || height <= 0)
@@ -34,6 +37,14 @@ namespace Census.Core.Model
 
         /// <summary>Packs one pixel's colour the same way as Province.ColorKey.</summary>
         public static int ColorKey(byte r, byte g, byte b) => (r << 16) | (g << 8) | b;
+
+        /// <summary>The raw 0xRRGGBB colour at pixel (x, y). Throws outside the map.</summary>
+        public int ColorKeyAt(int x, int y)
+        {
+            if (x < 0 || y < 0 || x >= Width || y >= Height)
+                throw new ArgumentOutOfRangeException(nameof(x), $"Pixel ({x}, {y}) is outside the {Width}x{Height} map.");
+            return _colors[y * Width + x];
+        }
 
         /// <summary>The province at pixel (x, y), or null for sea, foreign land or outside the map.</summary>
         public Province ProvinceAt(int x, int y)

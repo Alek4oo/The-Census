@@ -9,7 +9,7 @@ using UnityEngine.UIElements;
 namespace Census.Editor
 {
     /// <summary>
-    /// Menu Census → Setup Map Scene: builds the map part of Main.unity (map sprite with MapView and
+    /// Menu Census → Setup Map Scene: builds the map part of Main.unity (map sprite with MapView, painter and
     /// highlight, camera with MapCameraController, GameBootstrap, province panel).
     /// Safe to run again: it reuses objects that already exist.
     /// </summary>
@@ -19,6 +19,7 @@ namespace Census.Editor
         private const string MapPath = "Assets/_Project/Art/Map/provinces_id.png";
         private const string HighlightShaderName = "Census/MapHighlight";
         private const string MapMaterialPath = "Assets/_Project/Art/Map/MapHighlight.mat";
+        private const string TerrainPath = "Assets/_Project/Art/Map/map_terrain.png";
         private const string ThemePath = "Assets/_Project/UI/CensusTheme.tss";
         private const string PanelSettingsPath = "Assets/_Project/UI/PanelSettings.asset";
         private const string ProvincePanelPath = "Assets/_Project/UI/ProvincePanel.uxml";
@@ -26,8 +27,9 @@ namespace Census.Editor
         [MenuItem("Census/Setup Map Scene")]
         public static void Setup()
         {
-            // Re-import so MapTextureImporter applies its settings to the existing file.
+            // Re-import so MapTextureImporter applies its settings to the existing files.
             AssetDatabase.ImportAsset(MapPath, ImportAssetOptions.ForceUpdate);
+            AssetDatabase.ImportAsset(TerrainPath, ImportAssetOptions.ForceUpdate);
             var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(MapPath);
             if (sprite == null)
             {
@@ -49,6 +51,8 @@ namespace Census.Editor
             var mapView = map.GetComponent<MapView>();
             if (mapView == null)
                 mapView = map.AddComponent<MapView>();
+            if (map.GetComponent<MapPainter>() == null)
+                map.AddComponent<MapPainter>();
             if (map.GetComponent<ProvinceHighlighter>() == null)
                 map.AddComponent<ProvinceHighlighter>();
 
@@ -108,10 +112,6 @@ namespace Census.Editor
 
         private static Material LoadOrCreateMapMaterial()
         {
-            var material = AssetDatabase.LoadAssetAtPath<Material>(MapMaterialPath);
-            if (material != null)
-                return material;
-
             var shader = Shader.Find(HighlightShaderName);
             if (shader == null)
             {
@@ -119,8 +119,22 @@ namespace Census.Editor
                 return null;
             }
 
-            material = new Material(shader);
-            AssetDatabase.CreateAsset(material, MapMaterialPath);
+            var material = AssetDatabase.LoadAssetAtPath<Material>(MapMaterialPath);
+            if (material == null)
+            {
+                material = new Material(shader);
+                AssetDatabase.CreateAsset(material, MapMaterialPath);
+            }
+            else if (material.shader != shader)
+            {
+                material.shader = shader;
+            }
+
+            var terrain = AssetDatabase.LoadAssetAtPath<Texture2D>(TerrainPath);
+            if (terrain == null)
+                Debug.LogWarning($"No terrain texture at {TerrainPath}: the map will have no relief or sea colours.");
+            material.SetTexture("_TerrainTex", terrain);
+            EditorUtility.SetDirty(material);
             AssetDatabase.SaveAssets();
             return material;
         }

@@ -4,9 +4,10 @@ using UnityEngine;
 namespace Census.Editor
 {
     /// <summary>
-    /// Forces the right import settings on province ID maps (Art/Map/*_id.png), so they cannot be
-    /// changed by accident. Every pixel colour must stay exactly as in the file, because the
-    /// colour is the province id.
+    /// Forces the right import settings on the map textures, so they cannot be changed by accident.
+    /// Province ID maps (Art/Map/*_id.png): every pixel colour must stay exactly as in the file,
+    /// because the colour is the province id. Terrain (Art/Map/*_terrain.png): a normal colour
+    /// texture with mipmaps, so the relief stays smooth when zoomed out.
     /// </summary>
     public sealed class MapTextureImporter : AssetPostprocessor
     {
@@ -15,8 +16,26 @@ namespace Census.Editor
         public static bool IsIdMap(string path) =>
             path.StartsWith(MapFolder) && path.EndsWith("_id.png");
 
+        public static bool IsTerrain(string path) =>
+            path.StartsWith(MapFolder) && path.EndsWith("_terrain.png");
+
         private void OnPreprocessTexture()
         {
+            if (IsTerrain(assetPath))
+            {
+                var terrain = (TextureImporter)assetImporter;
+                terrain.textureType = TextureImporterType.Default;
+                terrain.sRGBTexture = true;
+                terrain.mipmapEnabled = true;
+                terrain.filterMode = FilterMode.Bilinear;
+                terrain.wrapMode = TextureWrapMode.Clamp;
+                terrain.npotScale = TextureImporterNPOTScale.None; // same size and pixel grid as the ID map
+                terrain.maxTextureSize = 8192;
+                terrain.textureCompression = TextureImporterCompression.Uncompressed; // 1666 is not a multiple of 4, so BC compression would not work
+                terrain.alphaSource = TextureImporterAlphaSource.None;
+                return;
+            }
+
             if (!IsIdMap(assetPath))
                 return;
 

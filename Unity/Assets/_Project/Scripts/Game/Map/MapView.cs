@@ -26,14 +26,16 @@ namespace Census.Game.Map
         private ProvinceMap _map;
         private UIDocument[] _uiDocuments = Array.Empty<UIDocument>();
 
-        private void Start()
+        /// <summary>CPU copy of the ID map, or null if the provinces failed to load.</summary>
+        public ProvinceMap Map => _map;
+
+        // Awake, not Start: MapPainter and others read Map in their Start.
+        // GameBootstrap loads the provinces in its own Awake, which runs first (execution order -100).
+        private void Awake()
         {
             _renderer = GetComponent<SpriteRenderer>();
             if (bootstrap == null)
                 bootstrap = FindFirstObjectByType<GameBootstrap>();
-            if (mapCamera == null)
-                mapCamera = Camera.main;
-            _uiDocuments = FindObjectsByType<UIDocument>(FindObjectsSortMode.None);
 
             if (bootstrap == null || bootstrap.Provinces == null)
             {
@@ -49,6 +51,13 @@ namespace Census.Game.Map
             for (var i = 0; i < pixels.Length; i++)
                 keys[i] = ProvinceMap.ColorKey(pixels[i].r, pixels[i].g, pixels[i].b);
             _map = new ProvinceMap(texture.width, texture.height, keys, bootstrap.Provinces);
+        }
+
+        private void Start()
+        {
+            if (mapCamera == null)
+                mapCamera = Camera.main;
+            _uiDocuments = FindObjectsByType<UIDocument>(FindObjectsSortMode.None);
         }
 
         private void Update()
