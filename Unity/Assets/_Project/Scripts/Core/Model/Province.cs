@@ -16,7 +16,7 @@ namespace Census.Core.Model
         /// <summary>Stable English key used in data files, e.g. "philippopolis".</summary>
         public string Key { get; }
 
-        /// <summary>Name shown to the player, e.g. "Филипопол".</summary>
+        /// <summary>Name shown to the player, e.g. "Philippopolis".</summary>
         public string Name { get; }
 
         /// <summary>Colour on the province ID map packed as 0xRRGGBB, e.g. 0xBBF26D.</summary>

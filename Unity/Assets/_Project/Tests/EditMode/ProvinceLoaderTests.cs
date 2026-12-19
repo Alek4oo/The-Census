@@ -11,9 +11,9 @@ namespace Census.Core.Tests
         private const string ValidJson = @"{
           ""version"": 1,
           ""provinces"": [
-            { ""id"": 1, ""key"": ""constantinople"", ""name"": ""Константинопол"", ""color"": ""#BF5656"",
+            { ""id"": 1, ""key"": ""constantinople"", ""name"": ""Constantinople"", ""color"": ""#BF5656"",
               ""resource"": ""Fish"", ""isCapital"": true, ""neighbors"": [2] },
-            { ""id"": 2, ""key"": ""edirne"", ""name"": ""Одрин"", ""color"": ""#3D72F2"",
+            { ""id"": 2, ""key"": ""edirne"", ""name"": ""Edirne"", ""color"": ""#3D72F2"",
               ""resource"": ""Grain"", ""isCapital"": false, ""neighbors"": [1] }
           ]
         }";
@@ -30,7 +30,7 @@ namespace Census.Core.Tests
 
             Assert.That(registry.Count, Is.EqualTo(2));
             var edirne = registry.GetById(2);
-            Assert.That(edirne.Name, Is.EqualTo("Одрин"));
+            Assert.That(edirne.Name, Is.EqualTo("Edirne"));
             Assert.That(edirne.ColorKey, Is.EqualTo(0x3D72F2));
             Assert.That(edirne.Resource, Is.EqualTo(ResourceType.Grain));
             Assert.That(edirne.NeighborIds, Is.EqualTo(new[] { 1 }));
@@ -116,7 +116,7 @@ namespace Census.Core.Tests
         [Test]
         public void Load_EmptyName_Throws()
         {
-            LoadInvalid(ValidJson.Replace(@"""Одрин""", @""""""));
+            LoadInvalid(ValidJson.Replace(@"""Edirne""", @""""""));
         }
 
         [Test]

@@ -1,4 +1,5 @@
 using Census.Game;
+using Census.Game.Map;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -6,8 +7,8 @@ using UnityEngine;
 namespace Census.Editor
 {
     /// <summary>
-    /// Menu Census → Setup Map Scene: builds the map part of Main.unity (map sprite, camera,
-    /// GameBootstrap). Safe to run again: it reuses objects that already exist.
+    /// Menu Census → Setup Map Scene: builds the map part of Main.unity (map sprite with MapView,
+    /// camera, GameBootstrap). Safe to run again: it reuses objects that already exist.
     /// </summary>
     public static class MapSceneSetup
     {
@@ -39,6 +40,8 @@ namespace Census.Editor
             if (unlit != null)
                 renderer.sharedMaterial = unlit; // unlit: colours are shown exactly, no 2D lights needed
             map.transform.position = Vector3.zero;
+            if (map.GetComponent<MapView>() == null)
+                map.AddComponent<MapView>();
 
             var game = FindOrCreate("Game");
             if (game.GetComponent<GameBootstrap>() == null)

@@ -7,7 +7,7 @@ namespace Census.Core.Tests
 {
     public class ProvinceTests
     {
-        private static Province Create(int id = 3, string key = "philippopolis", string name = "Филипопол",
+        private static Province Create(int id = 3, string key = "philippopolis", string name = "Philippopolis",
             int colorKey = 0xBBF26D, IEnumerable<int> neighbors = null)
         {
             return new Province(id, key, name, colorKey, ResourceType.Grain, false,
@@ -17,12 +17,12 @@ namespace Census.Core.Tests
         [Test]
         public void Constructor_ValidData_StoresAllValues()
         {
-            var p = new Province(1, "constantinople", "Константинопол", 0xBF5656,
+            var p = new Province(1, "constantinople", "Constantinople", 0xBF5656,
                 ResourceType.Fish, true, new[] { 2, 22, 23 });
 
             Assert.That(p.Id, Is.EqualTo(1));
             Assert.That(p.Key, Is.EqualTo("constantinople"));
-            Assert.That(p.Name, Is.EqualTo("Константинопол"));
+            Assert.That(p.Name, Is.EqualTo("Constantinople"));
             Assert.That(p.ColorKey, Is.EqualTo(0xBF5656));
             Assert.That(p.Resource, Is.EqualTo(ResourceType.Fish));
             Assert.That(p.IsCapital, Is.True);
@@ -67,7 +67,7 @@ namespace Census.Core.Tests
         public void Constructor_NullNeighbors_Throws()
         {
             Assert.Throws<ArgumentNullException>(
-                () => new Province(3, "philippopolis", "Филипопол", 0xBBF26D, ResourceType.Grain, false, null));
+                () => new Province(3, "philippopolis", "Philippopolis", 0xBBF26D, ResourceType.Grain, false, null));
         }
 
         [Test]

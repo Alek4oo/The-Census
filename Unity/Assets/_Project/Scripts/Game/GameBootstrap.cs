@@ -21,7 +21,7 @@ namespace Census.Game
             try
             {
                 Provinces = ProvinceLoader.Load(File.ReadAllText(path));
-                Debug.Log($"Заредени {Provinces.Count} провинции");
+                Debug.Log($"Loaded {Provinces.Count} provinces");
             }
             catch (DataValidationException e)
             {
@@ -29,7 +29,7 @@ namespace Census.Game
             }
             catch (IOException e)
             {
-                Debug.LogError($"Не мога да прочета {path}: {e.Message}");
+                Debug.LogError($"Cannot read {path}: {e.Message}");
             }
         }
     }

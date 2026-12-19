@@ -129,6 +129,7 @@ GameObject:
   m_Component:
   - component: {fileID: 258847185}
   - component: {fileID: 258847184}
+  - component: {fileID: 258847186}
   m_Layer: 0
   m_Name: Map
   m_TagString: Untagged
@@ -211,6 +212,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &258847186
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 258847183}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25102d5ab53ac30448363f65771c62b0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Census.Game::Census.Game.Map.MapView
+  bootstrap: {fileID: 0}
+  mapCamera: {fileID: 0}
 --- !u!1 &410690517
 GameObject:
   m_ObjectHideFlags: 0
