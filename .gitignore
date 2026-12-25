@@ -65,3 +65,8 @@ crashlytics-build.properties
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# .NET tools outside Unity
+!/tools/headless/*.csproj
+/tools/headless/bin/
+/tools/headless/obj/
