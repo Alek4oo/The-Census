@@ -10,7 +10,7 @@ namespace Census.Editor
 {
     /// <summary>
     /// Menu Census → Setup Map Scene: builds the map part of Main.unity (map sprite with MapView, painter and
-    /// highlight, camera with MapCameraController, GameBootstrap, province panel).
+    /// highlight, camera with MapCameraController, GameBootstrap, SimulationDriver, province panel).
     /// Safe to run again: it reuses objects that already exist.
     /// </summary>
     public static class MapSceneSetup
@@ -57,8 +57,15 @@ namespace Census.Editor
                 map.AddComponent<ProvinceHighlighter>();
 
             var game = FindOrCreate("Game");
-            if (game.GetComponent<GameBootstrap>() == null)
-                game.AddComponent<GameBootstrap>();
+            var bootstrap = game.GetComponent<GameBootstrap>();
+            if (bootstrap == null)
+                bootstrap = game.AddComponent<GameBootstrap>();
+            var driver = game.GetComponent<SimulationDriver>();
+            if (driver == null)
+                driver = game.AddComponent<SimulationDriver>();
+            var serializedDriver = new SerializedObject(driver);
+            serializedDriver.FindProperty("bootstrap").objectReferenceValue = bootstrap;
+            serializedDriver.ApplyModifiedPropertiesWithoutUndo();
 
             var camera = Object.FindAnyObjectByType<Camera>();
             if (camera == null)

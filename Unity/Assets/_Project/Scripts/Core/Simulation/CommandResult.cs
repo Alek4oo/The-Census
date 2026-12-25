@@ -3,7 +3,7 @@ namespace Census.Core.Simulation
     /// <summary>The answer to a command: accepted, or refused with a reason for the player.</summary>
     public sealed class CommandResult
     {
-        public static readonly CommandResult Ok = new CommandResult(true, null);
+        public static CommandResult Ok => new CommandResult(true, null);
 
         public bool Success { get; }
 
