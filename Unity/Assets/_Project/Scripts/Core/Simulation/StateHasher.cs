@@ -1,0 +1,57 @@
+namespace Census.Core.Simulation
+{
+    /// <summary>
+    /// Turns the whole state of a world into one number, a fingerprint. Two worlds with the same
+    /// hash are, for all practical purposes, the same. Uses the FNV-1a algorithm; GetHashCode is not
+    /// suitable, because for text it changes every time the program starts.
+    /// </summary>
+    public static class StateHasher
+    {
+        // The two constants that belong to 64-bit FNV-1a.
+        private const ulong OffsetBasis = 14695981039346656037UL;
+        private const ulong Prime = 1099511628211UL;
+
+        /// <summary>
+        /// Every value that changes during the game must be added here. A forgotten value means
+        /// that the determinism tests cannot notice a difference in it.
+        /// </summary>
+        public static ulong Hash(World world)
+        {
+            var hash = OffsetBasis;
+
+            hash = Add(hash, world.Clock.DayNumber);
+            hash = Add(hash, unchecked((long)world.Random.State));
+            hash = Add(hash, world.Events.Count);
+
+            foreach (var country in world.Countries)
+            {
+                hash = Add(hash, country.Id);
+                hash = Add(hash, country.Treasury);
+            }
+
+            foreach (var province in world.Provinces)
+            {
+                hash = Add(hash, province.ProvinceId);
+                hash = Add(hash, province.OwnerId);
+                hash = Add(hash, province.Population);
+                hash = Add(hash, (int)province.TaxLevel);
+            }
+
+            return hash;
+        }
+
+        /// <summary>Mixes the 8 bytes of one number into the hash, one byte at a time.</summary>
+        private static ulong Add(ulong hash, long value)
+        {
+            unchecked // overflow is part of the algorithm
+            {
+                for (var i = 0; i < 8; i++)
+                {
+                    hash ^= (byte)(value >> (i * 8));
+                    hash *= Prime;
+                }
+                return hash;
+            }
+        }
+    }
+}
