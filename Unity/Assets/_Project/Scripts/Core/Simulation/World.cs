@@ -7,7 +7,7 @@ namespace Census.Core.Simulation
 {
     /// <summary>
     /// The whole state of one game at one moment: the map, the date, the random generator,
-    /// the countries and the provinces. The Unity layer can read it, but only Core can change it
+    /// the waiting events, the countries and the provinces. The Unity layer can read it, but only Core can change it
     /// (the setters are internal).
     /// </summary>
     public sealed class World
@@ -21,6 +21,9 @@ namespace Census.Core.Simulation
         public SimClock Clock { get; }
 
         public DeterministicRandom Random { get; }
+
+        /// <summary>Events waiting for their day. Empty at the start of a new game.</summary>
+        public EventQueue Events { get; } = new EventQueue();
 
         /// <summary>Always ordered by id, so every run visits them in the same order.</summary>
         public IReadOnlyList<Country> Countries { get; }
