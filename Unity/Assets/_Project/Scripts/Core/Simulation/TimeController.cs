@@ -30,9 +30,13 @@ namespace Census.Core.Simulation
 
         public GameSpeed Speed { get; private set; } = GameSpeed.Slow;
 
+        /// <summary>Raised after the pause or the speed changes, so buttons and keys always show the same.</summary>
+        public event Action Changed;
+
         public void TogglePause()
         {
             IsPaused = !IsPaused;
+            Changed?.Invoke();
         }
 
         /// <summary>Changes the speed. A paused game stays paused.</summary>
@@ -41,6 +45,7 @@ namespace Census.Core.Simulation
             if (!Enum.IsDefined(typeof(GameSpeed), speed))
                 throw new ArgumentOutOfRangeException(nameof(speed), $"Unknown speed {speed}.");
             Speed = speed;
+            Changed?.Invoke();
         }
 
         /// <summary>Call once per frame with the time since the last frame. Returns how many days to run now.</summary>

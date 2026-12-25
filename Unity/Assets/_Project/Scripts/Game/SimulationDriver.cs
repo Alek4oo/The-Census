@@ -1,5 +1,3 @@
-using System;
-using System.Globalization;
 using Census.Core.Simulation;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -31,13 +29,6 @@ namespace Census.Game
             }
 
             _simulation = bootstrap.Simulation;
-            _simulation.DayAdvanced += LogNewMonth;
-        }
-
-        private void OnDestroy()
-        {
-            if (_simulation != null)
-                _simulation.DayAdvanced -= LogNewMonth;
         }
 
         private void Update()
@@ -55,27 +46,10 @@ namespace Census.Game
             if (keyboard == null)
                 return;
 
-            if (keyboard.spaceKey.wasPressedThisFrame)
-            {
-                GameTime.TogglePause();
-                Debug.Log(GameTime.IsPaused ? "Paused" : $"Running, speed {GameTime.Speed}");
-            }
-            if (keyboard.digit1Key.wasPressedThisFrame) SetSpeed(GameSpeed.Slow);
-            if (keyboard.digit2Key.wasPressedThisFrame) SetSpeed(GameSpeed.Normal);
-            if (keyboard.digit3Key.wasPressedThisFrame) SetSpeed(GameSpeed.Fast);
-        }
-
-        private void SetSpeed(GameSpeed speed)
-        {
-            GameTime.SetSpeed(speed);
-            Debug.Log($"Speed: {speed}");
-        }
-
-        // Temporary, until the top bar shows the date.
-        private static void LogNewMonth(DateTime date)
-        {
-            if (date.Day == 1)
-                Debug.Log(date.ToString("MMMM yyyy", CultureInfo.InvariantCulture));
+            if (keyboard.spaceKey.wasPressedThisFrame) GameTime.TogglePause();
+            if (keyboard.digit1Key.wasPressedThisFrame) GameTime.SetSpeed(GameSpeed.Slow);
+            if (keyboard.digit2Key.wasPressedThisFrame) GameTime.SetSpeed(GameSpeed.Normal);
+            if (keyboard.digit3Key.wasPressedThisFrame) GameTime.SetSpeed(GameSpeed.Fast);
         }
     }
 }

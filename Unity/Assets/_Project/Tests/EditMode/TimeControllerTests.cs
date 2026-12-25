@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Census.Core.Simulation;
 using NUnit.Framework;
 
@@ -85,6 +86,32 @@ namespace Census.Core.Tests
 
             Assert.Throws<ArgumentOutOfRangeException>(() => time.SetSpeed((GameSpeed)3));
             Assert.Throws<ArgumentOutOfRangeException>(() => time.Update(-1));
+        }
+
+        [Test]
+        public void Changed_IsRaisedAfterPauseAndSpeedChange()
+        {
+            var time = new TimeController();
+            var seen = new List<string>();
+            time.Changed += () => seen.Add($"{time.IsPaused} {time.Speed}");
+
+            time.TogglePause();
+            time.SetSpeed(GameSpeed.Fast);
+
+            Assert.That(seen, Is.EqualTo(new[] { "False Slow", "False Fast" }));
+        }
+
+        [Test]
+        public void Changed_IsNotRaisedByPassingTime()
+        {
+            var time = new TimeController();
+            time.TogglePause();
+            var raised = 0;
+            time.Changed += () => raised++;
+
+            time.Update(1.0);
+
+            Assert.That(raised, Is.EqualTo(0));
         }
     }
 }
