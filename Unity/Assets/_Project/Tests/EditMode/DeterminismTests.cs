@@ -1,0 +1,117 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Census.Core.Model;
+using Census.Core.Simulation;
+using NUnit.Framework;
+
+namespace Census.Core.Tests
+{
+    /// <summary>
+    /// The same seed and the same commands must always give the same game. Saves, bug reports and
+    /// balance runs depend on it.
+    /// </summary>
+    public class DeterminismTests
+    {
+        private const int TenYears = 3653; // days from 1 January 1768 to 1 January 1778
+
+        private static GameSimulation NewGame(ulong seed)
+        {
+            return GameSimulation.CreateNew(new ProvinceRegistry(new[]
+            {
+                new Province(1, "a", "A", 0x000001, ResourceType.Grain, true, new[] { 2 }),
+                new Province(2, "b", "B", 0x000002, ResourceType.Wood, false, new[] { 1, 3 }),
+                new Province(3, "c", "C", 0x000003, ResourceType.Fish, false, new[] { 2 })
+            }), seed);
+        }
+
+        /// <summary>Plays ten years and gives each command on its day.</summary>
+        private static GameSimulation Play(ulong seed, params (int Day, ICommand Command)[] commands)
+        {
+            var simulation = NewGame(seed);
+            while (simulation.World.Clock.DayNumber < TenYears)
+            {
+                foreach (var (_, command) in commands.Where(c => c.Day == simulation.World.Clock.DayNumber))
+                    Assert.That(simulation.Commands.Submit(command).Success, Is.True);
+                simulation.AdvanceDay();
+            }
+            return simulation;
+        }
+
+        private static ulong HashOf(GameSimulation simulation) => StateHasher.Hash(simulation.World);
+
+        private static (int, ICommand) RaiseTaxOnDay100()
+        {
+            return (100, new SetTaxLevelCommand(WorldFactory.OttomanEmpireId, 2, TaxLevel.High));
+        }
+
+        [Test]
+        public void SameSeedAndCommands_GiveTheSameWorld()
+        {
+            Assert.That(HashOf(Play(42, RaiseTaxOnDay100())), Is.EqualTo(HashOf(Play(42, RaiseTaxOnDay100()))));
+        }
+
+        [Test]
+        public void DifferentSeed_GivesDifferentWorld()
+        {
+            // Compare the provinces too: the hash alone would differ just because of Random.State.
+            var first = Play(42);
+            var second = Play(43);
+
+            Assert.That(HashOf(first), Is.Not.EqualTo(HashOf(second)));
+            Assert.That(first.World.Provinces.Select(p => p.Population),
+                Is.Not.EqualTo(second.World.Provinces.Select(p => p.Population)));
+        }
+
+        [Test]
+        public void ExtraCommand_GivesDifferentWorld()
+        {
+            Assert.That(HashOf(Play(42, RaiseTaxOnDay100())), Is.Not.EqualTo(HashOf(Play(42))));
+        }
+
+        [Test]
+        public void ReplayingTheHistory_GivesTheSameWorld()
+        {
+            var original = Play(42, RaiseTaxOnDay100());
+
+            var replay = Play(42, original.Commands.History.Select(r => (r.Day, r.Command)).ToArray());
+
+            Assert.That(HashOf(replay), Is.EqualTo(HashOf(original)));
+        }
+
+        private sealed class EmptyEvent : IScheduledEvent
+        {
+            public void Apply(World world)
+            {
+            }
+        }
+
+        private static IEnumerable<TestCaseData> Changes()
+        {
+            yield return Change("Date", w => w.Clock.AdvanceDay());
+            yield return Change("Random", w => w.Random.NextInt(0, 10));
+            yield return Change("Events", w => w.Events.Schedule(5, new EmptyEvent()));
+            yield return Change("Treasury", w => w.Countries[0].Treasury++);
+            yield return Change("Owner", w => w.Provinces[1].OwnerId = 2);
+            yield return Change("Population", w => w.Provinces[1].Population++);
+            yield return Change("TaxLevel", w => w.Provinces[1].TaxLevel = TaxLevel.Low);
+        }
+
+        private static TestCaseData Change(string name, Action<World> change)
+        {
+            return new TestCaseData(change).SetName("Hash_Notices_" + name);
+        }
+
+        /// <summary>When a new value is added to the world, add it to StateHasher and here.</summary>
+        [TestCaseSource(nameof(Changes))]
+        public void Hash_ChangesWhenOneValueChanges(Action<World> change)
+        {
+            var world = NewGame(42).World;
+            var before = StateHasher.Hash(world);
+
+            change(world);
+
+            Assert.That(StateHasher.Hash(world), Is.Not.EqualTo(before));
+        }
+    }
+}

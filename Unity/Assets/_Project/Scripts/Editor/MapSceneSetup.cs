@@ -10,7 +10,7 @@ namespace Census.Editor
 {
     /// <summary>
     /// Menu Census → Setup Map Scene: builds the map part of Main.unity (map sprite with MapView, painter and
-    /// highlight, camera with MapCameraController, GameBootstrap, province panel).
+    /// highlight, camera with MapCameraController, GameBootstrap, SimulationDriver, province panel, top bar).
     /// Safe to run again: it reuses objects that already exist.
     /// </summary>
     public static class MapSceneSetup
@@ -23,6 +23,7 @@ namespace Census.Editor
         private const string ThemePath = "Assets/_Project/UI/CensusTheme.tss";
         private const string PanelSettingsPath = "Assets/_Project/UI/PanelSettings.asset";
         private const string ProvincePanelPath = "Assets/_Project/UI/ProvincePanel.uxml";
+        private const string TopBarPath = "Assets/_Project/UI/TopBar.uxml";
 
         [MenuItem("Census/Setup Map Scene")]
         public static void Setup()
@@ -57,8 +58,15 @@ namespace Census.Editor
                 map.AddComponent<ProvinceHighlighter>();
 
             var game = FindOrCreate("Game");
-            if (game.GetComponent<GameBootstrap>() == null)
-                game.AddComponent<GameBootstrap>();
+            var bootstrap = game.GetComponent<GameBootstrap>();
+            if (bootstrap == null)
+                bootstrap = game.AddComponent<GameBootstrap>();
+            var driver = game.GetComponent<SimulationDriver>();
+            if (driver == null)
+                driver = game.AddComponent<SimulationDriver>();
+            var serializedDriver = new SerializedObject(driver);
+            serializedDriver.FindProperty("bootstrap").objectReferenceValue = bootstrap;
+            serializedDriver.ApplyModifiedPropertiesWithoutUndo();
 
             var camera = Object.FindAnyObjectByType<Camera>();
             if (camera == null)
@@ -80,6 +88,7 @@ namespace Census.Editor
             serializedCamera.ApplyModifiedPropertiesWithoutUndo();
 
             SetupProvincePanel(mapView);
+            SetupTopBar(bootstrap, driver);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -107,6 +116,31 @@ namespace Census.Editor
                 controller = ui.AddComponent<ProvincePanelController>();
             var serialized = new SerializedObject(controller);
             serialized.FindProperty("mapView").objectReferenceValue = mapView;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void SetupTopBar(GameBootstrap bootstrap, SimulationDriver driver)
+        {
+            var tree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(TopBarPath);
+            if (tree == null)
+            {
+                Debug.LogError($"No UXML at {TopBarPath}.");
+                return;
+            }
+
+            var bar = FindOrCreate("Top Bar");
+            var document = bar.GetComponent<UIDocument>();
+            if (document == null)
+                document = bar.AddComponent<UIDocument>();
+            document.panelSettings = LoadOrCreatePanelSettings();
+            document.visualTreeAsset = tree;
+
+            var controller = bar.GetComponent<TopBarController>();
+            if (controller == null)
+                controller = bar.AddComponent<TopBarController>();
+            var serialized = new SerializedObject(controller);
+            serialized.FindProperty("bootstrap").objectReferenceValue = bootstrap;
+            serialized.FindProperty("driver").objectReferenceValue = driver;
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 

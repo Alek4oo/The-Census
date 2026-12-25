@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="TopBar.uss" />
+    <ui:VisualElement name="top-bar" class="top-bar">
+        <ui:Label name="date" text="1 January 1768" class="top-bar__date" />
+        <ui:Button name="pause" text="Play" focusable="false" class="top-bar__button top-bar__pause" />
+        <ui:Button name="speed-1" text="1" focusable="false" class="top-bar__button" />
+        <ui:Button name="speed-2" text="2" focusable="false" class="top-bar__button" />
+        <ui:Button name="speed-3" text="3" focusable="false" class="top-bar__button" />
+    </ui:VisualElement>
+</ui:UXML>

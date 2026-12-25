@@ -1,0 +1,49 @@
+.top-bar {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 10px 8px 16px;
+    background-color: rgba(24, 22, 20, 0.92);
+    border-width: 1px;
+    border-color: rgb(140, 116, 70);
+    border-radius: 6px;
+}
+
+/* Fixed width, so the buttons do not move when the month name changes. */
+.top-bar__date {
+    width: 210px;
+    font-size: 20px;
+    -unity-font-style: bold;
+    color: rgb(240, 228, 200);
+    padding: 0;
+    margin: 0;
+}
+
+.top-bar__button {
+    width: 34px;
+    height: 32px;
+    margin: 0 0 0 6px;
+    padding: 0;
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: rgb(240, 228, 200);
+    background-color: rgba(255, 255, 255, 0.08);
+    border-width: 0;
+    border-radius: 4px;
+}
+
+.top-bar__button:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+.top-bar__pause {
+    width: 72px;
+}
+
+.top-bar__button--active,
+.top-bar__button--active:hover {
+    color: rgb(24, 22, 20);
+    background-color: rgb(214, 176, 84);
+}
