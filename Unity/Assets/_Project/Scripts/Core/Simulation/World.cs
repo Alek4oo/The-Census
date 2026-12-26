@@ -7,8 +7,8 @@ namespace Census.Core.Simulation
 {
     /// <summary>
     /// The whole state of one game at one moment: the map, the rules of the economy, the date, the random generator,
-    /// the waiting events, the countries and the provinces. The Unity layer can read it, but only Core can change it
-    /// (the setters are internal).
+    /// the waiting events, the market, the countries and the provinces. The Unity layer can read it, but only Core
+    /// can change it (the setters are internal).
     /// </summary>
     public sealed class World
     {
@@ -28,6 +28,9 @@ namespace Census.Core.Simulation
         /// <summary>Events waiting for their day. Empty at the start of a new game.</summary>
         public EventQueue Events { get; } = new EventQueue();
 
+        /// <summary>The prices, and what was sold last month.</summary>
+        public Market Market { get; }
+
         /// <summary>Always ordered by id, so every run visits them in the same order.</summary>
         public IReadOnlyList<Country> Countries { get; }
 
@@ -40,6 +43,7 @@ namespace Census.Core.Simulation
         {
             Map = map ?? throw new ArgumentNullException(nameof(map));
             Economy = economy ?? throw new ArgumentNullException(nameof(economy));
+            Market = new Market(economy);
             Clock = clock ?? throw new ArgumentNullException(nameof(clock));
             Random = random ?? throw new ArgumentNullException(nameof(random));
             if (countries == null)

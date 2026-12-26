@@ -91,6 +91,10 @@ namespace Census.Core.Tests
             yield return Change("Date", w => w.Clock.AdvanceDay());
             yield return Change("Random", w => w.Random.NextInt(0, 10));
             yield return Change("Events", w => w.Events.Schedule(5, new EmptyEvent()));
+            yield return Change("Price", w => w.Market[Good.Food].Price++);
+            yield return Change("Supply", w => w.Market[Good.Wood].Supply++);
+            yield return Change("Need", w => w.Market[Good.Stone].Need++);
+            yield return Change("Demand", w => w.Market[Good.Food].Demand++);
             yield return Change("Treasury", w => w.Countries[0].Treasury++);
             yield return Change("Owner", w => w.Provinces[1].OwnerId = 2);
             yield return Change("GroupSize", w => w.Provinces[1].Groups[0].Size++);

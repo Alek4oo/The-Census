@@ -23,6 +23,14 @@ namespace Census.Core.Simulation
             hash = Add(hash, unchecked((long)world.Random.State));
             hash = Add(hash, world.Events.Count);
 
+            foreach (var good in world.Market.Goods)
+            {
+                hash = Add(hash, good.Price);
+                hash = Add(hash, good.Supply);
+                hash = Add(hash, good.Need);
+                hash = Add(hash, good.Demand);
+            }
+
             foreach (var country in world.Countries)
             {
                 hash = Add(hash, country.Id);
