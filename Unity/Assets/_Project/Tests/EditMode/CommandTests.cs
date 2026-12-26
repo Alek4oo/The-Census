@@ -25,7 +25,7 @@ namespace Census.Core.Tests
             _world = new World(map, TestEconomy.Create(), new SimClock(new DateTime(1768, 1, 1)),
                 new DeterministicRandom(1),
                 new[] { new Country(Ottomans, "Ottoman Empire", 0), new Country(Russia, "Russia", 0) },
-                new[] { new ProvinceState(1, Ottomans, 100), new ProvinceState(2, Russia, 100) });
+                new[] { TestEconomy.Province(1, Ottomans, 100), TestEconomy.Province(2, Russia, 100) });
             _commands = new CommandProcessor(_world);
         }
 

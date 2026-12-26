@@ -4,8 +4,8 @@ using Census.Core.Simulation;
 namespace Census.Core.Tests
 {
     /// <summary>
-    /// The economy numbers used by the tests. Fixed here, so that balancing the real economy.json
-    /// does not break tests that check formulas.
+    /// The economy numbers used by the tests, and provinces made with them. Fixed here, so that
+    /// balancing the real economy.json does not break tests that check formulas.
     /// </summary>
     internal static class TestEconomy
     {
@@ -30,5 +30,11 @@ namespace Census.Core.Tests
         }";
 
         public static EconomyConfig Create() => EconomyLoader.Load(Json);
+
+        /// <summary>A province state with this many people, divided into the usual social groups.</summary>
+        public static ProvinceState Province(int provinceId, int ownerId, int population)
+        {
+            return new ProvinceState(provinceId, ownerId, PopGroup.Split(population, Create()));
+        }
     }
 }

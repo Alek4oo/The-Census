@@ -1,8 +1,8 @@
 namespace Census.Core.Simulation
 {
     /// <summary>
-    /// Once a year every province grows by a random -0.5% to +1.5%.
-    /// Temporary: the economy will replace this with growth that depends on needs and food.
+    /// Once a year every province grows by a random -0.5% to +1.5%, the same for all its social groups.
+    /// Temporary: growth will soon depend on how well the needs for food and wood were met.
     /// </summary>
     public sealed class PopulationGrowthSystem : ISimulationSystem
     {
@@ -17,8 +17,11 @@ namespace Census.Core.Simulation
             foreach (var province in world.Provinces)
             {
                 var perMille = world.Random.NextInt(MinGrowthPerMille, MaxGrowthPerMille + 1);
-                // long, because population * perMille may not fit in an int.
-                province.Population += (int)((long)province.Population * perMille / 1000);
+                foreach (var group in province.Groups)
+                {
+                    // long, because size * perMille may not fit in an int.
+                    group.Size += (int)((long)group.Size * perMille / 1000);
+                }
             }
         }
     }

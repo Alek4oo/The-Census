@@ -45,7 +45,7 @@ namespace Census.Core.Tests
         public void Constructor_UnorderedProvinces_AreSortedById()
         {
             var world = Create(OneCountry(),
-                new ProvinceState(3, 1, 30), new ProvinceState(1, 1, 10), new ProvinceState(2, 1, 20));
+                TestEconomy.Province(3, 1, 30), TestEconomy.Province(1, 1, 10), TestEconomy.Province(2, 1, 20));
 
             Assert.That(world.Provinces.Select(p => p.ProvinceId), Is.EqualTo(new[] { 1, 2, 3 }));
         }
@@ -54,7 +54,7 @@ namespace Census.Core.Tests
         public void TryGet_FindsByIdAndReturnsFalseForUnknownId()
         {
             var world = Create(OneCountry(),
-                new ProvinceState(1, 1, 10), new ProvinceState(2, 1, 20), new ProvinceState(3, 1, 30));
+                TestEconomy.Province(1, 1, 10), TestEconomy.Province(2, 1, 20), TestEconomy.Province(3, 1, 30));
 
             Assert.That(world.TryGetProvince(2, out var province), Is.True);
             Assert.That(province.Population, Is.EqualTo(20));
@@ -68,7 +68,7 @@ namespace Census.Core.Tests
         public void Constructor_UnknownOwner_Throws()
         {
             var e = Assert.Throws<ArgumentException>(() => Create(OneCountry(),
-                new ProvinceState(1, 1, 10), new ProvinceState(2, 7, 20), new ProvinceState(3, 1, 30)));
+                TestEconomy.Province(1, 1, 10), TestEconomy.Province(2, 7, 20), TestEconomy.Province(3, 1, 30)));
 
             Assert.That(e.Message, Does.Contain("unknown country 7"));
         }
@@ -77,7 +77,7 @@ namespace Census.Core.Tests
         public void Constructor_ProvinceWithoutState_Throws()
         {
             var e = Assert.Throws<ArgumentException>(() => Create(OneCountry(),
-                new ProvinceState(1, 1, 10), new ProvinceState(2, 1, 20)));
+                TestEconomy.Province(1, 1, 10), TestEconomy.Province(2, 1, 20)));
 
             Assert.That(e.Message, Does.Contain("has no state"));
         }
@@ -86,8 +86,8 @@ namespace Census.Core.Tests
         public void Constructor_StateForProvinceNotOnMap_Throws()
         {
             var e = Assert.Throws<ArgumentException>(() => Create(OneCountry(),
-                new ProvinceState(1, 1, 10), new ProvinceState(2, 1, 20), new ProvinceState(3, 1, 30),
-                new ProvinceState(4, 1, 40)));
+                TestEconomy.Province(1, 1, 10), TestEconomy.Province(2, 1, 20), TestEconomy.Province(3, 1, 30),
+                TestEconomy.Province(4, 1, 40)));
 
             Assert.That(e.Message, Does.Contain("not on the map"));
         }
@@ -96,7 +96,7 @@ namespace Census.Core.Tests
         public void Constructor_TwoStatesForOneProvince_Throws()
         {
             var e = Assert.Throws<ArgumentException>(() => Create(OneCountry(),
-                new ProvinceState(1, 1, 10), new ProvinceState(1, 1, 10)));
+                TestEconomy.Province(1, 1, 10), TestEconomy.Province(1, 1, 10)));
 
             Assert.That(e.Message, Does.Contain("two states"));
         }
@@ -109,12 +109,6 @@ namespace Census.Core.Tests
             var e = Assert.Throws<ArgumentException>(() => Create(countries));
 
             Assert.That(e.Message, Does.Contain("Duplicate country id 1"));
-        }
-
-        [Test]
-        public void ProvinceState_NegativePopulation_Throws()
-        {
-            Assert.Throws<ArgumentOutOfRangeException>(() => new ProvinceState(1, 1, -1));
         }
 
         [TestCase(0, "Ottoman Empire")]

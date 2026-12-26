@@ -93,7 +93,9 @@ namespace Census.Core.Tests
             yield return Change("Events", w => w.Events.Schedule(5, new EmptyEvent()));
             yield return Change("Treasury", w => w.Countries[0].Treasury++);
             yield return Change("Owner", w => w.Provinces[1].OwnerId = 2);
-            yield return Change("Population", w => w.Provinces[1].Population++);
+            yield return Change("GroupSize", w => w.Provinces[1].Groups[0].Size++);
+            yield return Change("FoodSum", w => w.Provinces[1].Groups[0].FoodSum++);
+            yield return Change("ComfortSum", w => w.Provinces[1].Groups[3].ComfortSum++);
             yield return Change("TaxLevel", w => w.Provinces[1].TaxLevel = TaxLevel.Low);
         }
 

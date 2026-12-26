@@ -33,8 +33,14 @@ namespace Census.Core.Simulation
             {
                 hash = Add(hash, province.ProvinceId);
                 hash = Add(hash, province.OwnerId);
-                hash = Add(hash, province.Population);
                 hash = Add(hash, (int)province.TaxLevel);
+
+                foreach (var group in province.Groups)
+                {
+                    hash = Add(hash, group.Size);
+                    hash = Add(hash, group.FoodSum);
+                    hash = Add(hash, group.ComfortSum);
+                }
             }
 
             return hash;
