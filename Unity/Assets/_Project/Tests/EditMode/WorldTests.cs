@@ -15,15 +15,15 @@ namespace Census.Core.Tests
             return new ProvinceRegistry(new[]
             {
                 new Province(1, "a", "A", 0x000001, ResourceType.Grain, true, new[] { 2 }),
-                new Province(2, "b", "B", 0x000002, ResourceType.Wood, false, new[] { 1, 3 }),
+                new Province(2, "b", "B", 0x000002, ResourceType.Wood, false, new[] { 1, 3 }, 20000),
                 new Province(3, "c", "C", 0x000003, ResourceType.Fish, false, new[] { 2 })
             });
         }
 
         private static World Create(IEnumerable<Country> countries, params ProvinceState[] provinces)
         {
-            return new World(SmallMap(), new SimClock(new DateTime(1768, 1, 1)), new DeterministicRandom(1),
-                countries, provinces);
+            return new World(SmallMap(), TestEconomy.Create(), new SimClock(new DateTime(1768, 1, 1)),
+                new DeterministicRandom(1), countries, provinces);
         }
 
         private static Country[] OneCountry() => new[] { new Country(1, "Ottoman Empire", 1000) };
@@ -31,13 +31,14 @@ namespace Census.Core.Tests
         [Test]
         public void CreateNew_HasOneOttomanStatePerProvince()
         {
-            var world = WorldFactory.CreateNew(SmallMap(), 42);
+            var world = WorldFactory.CreateNew(SmallMap(), TestEconomy.Create(), 42);
 
             Assert.That(world.Clock.Date, Is.EqualTo(new DateTime(1768, 1, 1)));
             Assert.That(world.Countries.Single().Name, Is.EqualTo("Ottoman Empire"));
             Assert.That(world.Provinces.Select(p => p.ProvinceId), Is.EqualTo(new[] { 1, 2, 3 }));
             Assert.That(world.Provinces.All(p => p.OwnerId == WorldFactory.OttomanEmpireId), Is.True);
             Assert.That(world.Provinces.All(p => p.TaxLevel == TaxLevel.Normal), Is.True);
+            Assert.That(world.Provinces.Select(p => p.Population), Is.EqualTo(new[] { 10000, 20000, 10000 }));
         }
 
         [Test]

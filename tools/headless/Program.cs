@@ -11,7 +11,7 @@ namespace Census.Headless
     /// <summary>
     /// Plays the game without Unity and without a player, as fast as the computer can.
     /// Run it from the root folder of the repository; all arguments are optional:
-    ///   dotnet run --project tools/headless -- [years] [seed] [path to provinces.json]
+    ///   dotnet run --project tools/headless -- [years] [seed] [path to the data folder]
     /// Exit code: 0 = success, 1 = the simulation or the data failed, 2 = wrong arguments.
     /// </summary>
     internal static class Program
@@ -19,7 +19,7 @@ namespace Census.Headless
         private const int DefaultYears = 40; // 1768-1808, one full campaign
         private const int MaxYears = 1000;
         private const ulong DefaultSeed = 42;
-        private const string DefaultPath = "Unity/Assets/StreamingAssets/Data/provinces.json";
+        private const string DefaultPath = "Unity/Assets/StreamingAssets/Data";
 
         private static int Main(string[] args)
         {
@@ -31,7 +31,7 @@ namespace Census.Headless
                 || years < 1 || years > MaxYears)
             {
                 Console.Error.WriteLine("Usage: dotnet run --project tools/headless -- [years 1-"
-                    + MaxYears + "] [seed] [path to provinces.json]");
+                    + MaxYears + "] [seed] [path to the data folder]");
                 return 2;
             }
 
@@ -50,8 +50,9 @@ namespace Census.Headless
 
         private static void Run(int years, ulong seed, string path)
         {
-            var map = ProvinceLoader.Load(File.ReadAllText(path));
-            var simulation = GameSimulation.CreateNew(map, seed);
+            var map = ProvinceLoader.Load(File.ReadAllText(Path.Combine(path, "provinces.json")));
+            var economy = EconomyLoader.Load(File.ReadAllText(Path.Combine(path, "economy.json")));
+            var simulation = GameSimulation.CreateNew(map, economy, seed);
             var world = simulation.World;
             var end = world.Clock.Date.AddYears(years);
 

@@ -82,6 +82,18 @@ namespace Census.Core.Data
                 ok = false;
             }
 
+            if (dto.Population == null)
+            {
+                errors.Add($"{where}: population is missing.");
+                ok = false;
+            }
+
+            if (dto.StationLevel == null)
+            {
+                errors.Add($"{where}: stationLevel is missing.");
+                ok = false;
+            }
+
             if (!ok)
                 return null;
 
@@ -89,7 +101,7 @@ namespace Census.Core.Data
             {
                 var resource = (ResourceType)Enum.Parse(typeof(ResourceType), dto.Resource);
                 return new Province(dto.Id, dto.Key, dto.Name, color, resource, dto.IsCapital,
-                    dto.Neighbors ?? new List<int>());
+                    dto.Neighbors ?? new List<int>(), dto.Population.Value, dto.StationLevel.Value);
             }
             catch (ArgumentException e)
             {

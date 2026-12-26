@@ -22,7 +22,8 @@ namespace Census.Core.Tests
                 new Province(1, "a", "Edirne", 0x000001, ResourceType.Grain, true, new[] { 2 }),
                 new Province(2, "b", "Kiev", 0x000002, ResourceType.Wood, false, new[] { 1 })
             });
-            _world = new World(map, new SimClock(new DateTime(1768, 1, 1)), new DeterministicRandom(1),
+            _world = new World(map, TestEconomy.Create(), new SimClock(new DateTime(1768, 1, 1)),
+                new DeterministicRandom(1),
                 new[] { new Country(Ottomans, "Ottoman Empire", 0), new Country(Russia, "Russia", 0) },
                 new[] { new ProvinceState(1, Ottomans, 100), new ProvinceState(2, Russia, 100) });
             _commands = new CommandProcessor(_world);

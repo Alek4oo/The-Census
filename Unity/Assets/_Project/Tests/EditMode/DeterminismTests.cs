@@ -22,7 +22,7 @@ namespace Census.Core.Tests
                 new Province(1, "a", "A", 0x000001, ResourceType.Grain, true, new[] { 2 }),
                 new Province(2, "b", "B", 0x000002, ResourceType.Wood, false, new[] { 1, 3 }),
                 new Province(3, "c", "C", 0x000003, ResourceType.Fish, false, new[] { 2 })
-            }), seed);
+            }), TestEconomy.Create(), seed);
         }
 
         /// <summary>Plays ten years and gives each command on its day.</summary>

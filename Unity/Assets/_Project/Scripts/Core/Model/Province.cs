@@ -10,6 +10,9 @@ namespace Census.Core.Model
     /// </summary>
     public sealed class Province
     {
+        /// <summary>The highest level of a province's resource station (GDD, section 3).</summary>
+        public const int MaxStationLevel = 5;
+
         /// <summary>Unique number, starting at 1. 0 is reserved for "no province".</summary>
         public int Id { get; }
 
@@ -29,8 +32,18 @@ namespace Census.Core.Model
         /// <summary>Ids of provinces that share a border with this one.</summary>
         public IReadOnlyList<int> NeighborIds { get; }
 
+        /// <summary>People living here at the start of a new game.</summary>
+        public int StartPopulation { get; }
+
+        /// <summary>Level of the resource station at the start of a new game, 1 to MaxStationLevel.</summary>
+        public int StartStationLevel { get; }
+
+        /// <summary>
+        /// The start values are optional only for tests that do not care about them. In provinces.json
+        /// they are required (see Data.ProvinceLoader).
+        /// </summary>
         public Province(int id, string key, string name, int colorKey, ResourceType resource,
-            bool isCapital, IEnumerable<int> neighborIds)
+            bool isCapital, IEnumerable<int> neighborIds, int startPopulation = 10000, int startStationLevel = 1)
         {
             if (id <= 0)
                 throw new ArgumentException("Province id must be positive.", nameof(id));
@@ -42,6 +55,12 @@ namespace Census.Core.Model
                 throw new ArgumentOutOfRangeException(nameof(colorKey), "Colour must be 0xRRGGBB.");
             if (neighborIds == null)
                 throw new ArgumentNullException(nameof(neighborIds));
+
+            if (startPopulation <= 0)
+                throw new ArgumentOutOfRangeException(nameof(startPopulation), "Population must be positive.");
+            if (startStationLevel < 1 || startStationLevel > MaxStationLevel)
+                throw new ArgumentOutOfRangeException(nameof(startStationLevel),
+                    $"Station level must be from 1 to {MaxStationLevel}.");
 
             // Copy the list so a caller cannot change the province's neighbours afterwards.
             var neighbors = neighborIds.ToArray();
@@ -55,6 +74,8 @@ namespace Census.Core.Model
             Resource = resource;
             IsCapital = isCapital;
             NeighborIds = Array.AsReadOnly(neighbors);
+            StartPopulation = startPopulation;
+            StartStationLevel = startStationLevel;
         }
 
         public override string ToString() => $"{Id} {Name}";

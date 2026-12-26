@@ -33,9 +33,9 @@ namespace Census.Core.Simulation
         }
 
         /// <summary>A new game with all the systems of the real game. Used by Unity and the console runner.</summary>
-        public static GameSimulation CreateNew(ProvinceRegistry map, ulong seed)
+        public static GameSimulation CreateNew(ProvinceRegistry map, EconomyConfig economy, ulong seed)
         {
-            return new GameSimulation(WorldFactory.CreateNew(map, seed), new ISimulationSystem[]
+            return new GameSimulation(WorldFactory.CreateNew(map, economy, seed), new ISimulationSystem[]
             {
                 new PopulationGrowthSystem()
             });

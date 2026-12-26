@@ -50,7 +50,7 @@ namespace Census.Core.Tests
 
         private static GameSimulation Create(params ISimulationSystem[] systems)
         {
-            return new GameSimulation(WorldFactory.CreateNew(SmallMap(), 42), systems);
+            return new GameSimulation(WorldFactory.CreateNew(SmallMap(), TestEconomy.Create(), 42), systems);
         }
 
         private static void Advance(GameSimulation simulation, int days)
@@ -124,7 +124,7 @@ namespace Census.Core.Tests
         [Test]
         public void CreateNew_PopulationChangesOnlyAtNewYearAndStaysInRange()
         {
-            var simulation = GameSimulation.CreateNew(SmallMap(), 42);
+            var simulation = GameSimulation.CreateNew(SmallMap(), TestEconomy.Create(), 42);
 
             Advance(simulation, 365);
             Assert.That(simulation.World.Provinces.Select(p => p.Population), Is.All.EqualTo(10000));
