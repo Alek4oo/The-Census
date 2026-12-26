@@ -96,6 +96,9 @@ namespace Census.Core.Tests
             yield return Change("GroupSize", w => w.Provinces[1].Groups[0].Size++);
             yield return Change("FoodSum", w => w.Provinces[1].Groups[0].FoodSum++);
             yield return Change("ComfortSum", w => w.Provinces[1].Groups[3].ComfortSum++);
+            yield return Change("StationLevel", w => w.Provinces[1].Station.Level++);
+            yield return Change("StationOutput", w => w.Provinces[1].Station.LastOutput++);
+            yield return Change("Harvest", w => w.Provinces[1].HarvestPerMille++);
             yield return Change("TaxLevel", w => w.Provinces[1].TaxLevel = TaxLevel.Low);
         }
 

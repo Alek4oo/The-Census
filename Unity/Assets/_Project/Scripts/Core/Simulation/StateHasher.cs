@@ -34,6 +34,9 @@ namespace Census.Core.Simulation
                 hash = Add(hash, province.ProvinceId);
                 hash = Add(hash, province.OwnerId);
                 hash = Add(hash, (int)province.TaxLevel);
+                hash = Add(hash, province.Station.Level);
+                hash = Add(hash, province.Station.LastOutput);
+                hash = Add(hash, province.HarvestPerMille);
 
                 foreach (var group in province.Groups)
                 {

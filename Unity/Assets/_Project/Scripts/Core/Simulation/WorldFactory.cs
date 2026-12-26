@@ -22,8 +22,8 @@ namespace Census.Core.Simulation
                 throw new ArgumentNullException(nameof(economy));
 
             var countries = new[] { new Country(OttomanEmpireId, "Ottoman Empire", StartTreasury) };
-            var provinces = map.All.Select(p =>
-                new ProvinceState(p.Id, OttomanEmpireId, PopGroup.Split(p.StartPopulation, economy)));
+            var provinces = map.All.Select(p => new ProvinceState(p.Id, OttomanEmpireId,
+                PopGroup.Split(p.StartPopulation, economy), p.StartStationLevel));
 
             return new World(map, economy, new SimClock(StartDate), new DeterministicRandom(seed),
                 countries, provinces);

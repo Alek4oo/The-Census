@@ -15,7 +15,7 @@ namespace Census.Core.Tests
             return new ProvinceRegistry(new[]
             {
                 new Province(1, "a", "A", 0x000001, ResourceType.Grain, true, new[] { 2 }),
-                new Province(2, "b", "B", 0x000002, ResourceType.Wood, false, new[] { 1, 3 }, 20000),
+                new Province(2, "b", "B", 0x000002, ResourceType.Wood, false, new[] { 1, 3 }, 20000, 4),
                 new Province(3, "c", "C", 0x000003, ResourceType.Fish, false, new[] { 2 })
             });
         }
@@ -39,6 +39,7 @@ namespace Census.Core.Tests
             Assert.That(world.Provinces.All(p => p.OwnerId == WorldFactory.OttomanEmpireId), Is.True);
             Assert.That(world.Provinces.All(p => p.TaxLevel == TaxLevel.Normal), Is.True);
             Assert.That(world.Provinces.Select(p => p.Population), Is.EqualTo(new[] { 10000, 20000, 10000 }));
+            Assert.That(world.Provinces.Select(p => p.Station.Level), Is.EqualTo(new[] { 1, 4, 1 }));
         }
 
         [Test]

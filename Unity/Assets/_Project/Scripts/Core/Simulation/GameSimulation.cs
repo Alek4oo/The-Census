@@ -37,7 +37,9 @@ namespace Census.Core.Simulation
         {
             return new GameSimulation(WorldFactory.CreateNew(map, economy, seed), new ISimulationSystem[]
             {
-                new PopulationGrowthSystem()
+                new ProductionSystem(),
+                new PopulationGrowthSystem(),
+                new HarvestSystem()
             });
         }
 

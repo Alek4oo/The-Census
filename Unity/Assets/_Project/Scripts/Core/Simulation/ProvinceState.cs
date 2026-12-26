@@ -13,6 +13,9 @@ namespace Census.Core.Simulation
     /// </summary>
     public sealed class ProvinceState
     {
+        /// <summary>HarvestPerMille in a normal year.</summary>
+        public const int NormalHarvest = 1000;
+
         /// <summary>Id of the Model.Province this state belongs to.</summary>
         public int ProvinceId { get; }
 
@@ -25,10 +28,18 @@ namespace Census.Core.Simulation
         /// <summary>All people in the province. To change it, change the size of a group.</summary>
         public int Population => Groups.Sum(g => g.Size);
 
+        public Station Station { get; }
+
+        /// <summary>
+        /// How good the harvest is this year, in 1/1000 of a normal one. Changes the output of grain,
+        /// meat and fish only.
+        /// </summary>
+        public int HarvestPerMille { get; internal set; } = NormalHarvest;
+
         public TaxLevel TaxLevel { get; internal set; }
 
         /// <summary>Throws ArgumentException if there is not exactly one group for each social class.</summary>
-        public ProvinceState(int provinceId, int ownerId, IEnumerable<PopGroup> groups,
+        public ProvinceState(int provinceId, int ownerId, IEnumerable<PopGroup> groups, int stationLevel,
             TaxLevel taxLevel = TaxLevel.Normal)
         {
             if (groups == null)
@@ -43,6 +54,7 @@ namespace Census.Core.Simulation
             ProvinceId = provinceId;
             OwnerId = ownerId;
             Groups = Array.AsReadOnly(ordered);
+            Station = new Station(stationLevel);
             TaxLevel = taxLevel;
         }
     }
