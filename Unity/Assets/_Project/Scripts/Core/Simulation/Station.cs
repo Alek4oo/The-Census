@@ -12,6 +12,12 @@ namespace Census.Core.Simulation
         /// <summary>From 1 to Province.MaxStationLevel. Each level has jobs for more workers.</summary>
         public int Level { get; internal set; }
 
+        /// <summary>
+        /// The day (SimClock.DayNumber) on which the station gets its next level, or null if nobody is working on it.
+        /// Until then it produces as before.
+        /// </summary>
+        public int? UpgradeDoneDay { get; internal set; }
+
         /// <summary>What was produced last month, in 1/1000 of a unit. 0 before the first month.</summary>
         public long LastOutput { get; internal set; }
 

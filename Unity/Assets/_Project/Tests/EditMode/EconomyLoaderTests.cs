@@ -31,6 +31,10 @@ namespace Census.Core.Tests
             Assert.That(economy.SalaryPerProvince, Is.EqualTo(10));
             Assert.That(economy.UpkeepPerStationLevel, Is.EqualTo(4));
             Assert.That(economy.CourtAndArmy, Is.EqualTo(500));
+            Assert.That(economy.StationUpgrade.GoldPerLevel, Is.EqualTo(100));
+            Assert.That(economy.StationUpgrade.WoodPerLevel, Is.EqualTo(40));
+            Assert.That(economy.StationUpgrade.StonePerLevel, Is.EqualTo(20));
+            Assert.That(economy.StationUpgrade.Days, Is.EqualTo(180));
 
             var elite = economy.Class(SocialClass.Elite);
             Assert.That(elite.SharePerMille, Is.EqualTo(20));
@@ -52,6 +56,8 @@ namespace Census.Core.Tests
         [TestCase(@"""productionTaxPerMille"": 100", @"""productionTaxPerMille"": 1001", "more than 1000")]
         [TestCase(@", ""High"": 1500", "", "taxLevelPerMille.High: missing")]
         [TestCase(@"""courtAndArmy"": 500", @"""courtAndArmy"": 0.5", "Invalid JSON")]
+        [TestCase(@"""woodPerLevel"": 40, ", "", "stationUpgrade.woodPerLevel: missing")]
+        [TestCase(@"""days"": 180", @"""days"": 0", "stationUpgrade.days: 0 is less than 1")]
         public void Load_OneMistake_ReportsIt(string valid, string broken, string expectedError)
         {
             Assert.That(ErrorsAfter(valid, broken).Single(), Does.Contain(expectedError));

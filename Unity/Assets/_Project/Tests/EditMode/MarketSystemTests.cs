@@ -101,6 +101,20 @@ namespace Census.Core.Tests
         }
 
         [Test]
+        public void Tick_Construction_LeavesLessForPeopleAndRaisesThePrice()
+        {
+            // The builders want as much wood as the people, but there is only enough for one of them.
+            var world = OneProvince(ResourceType.Wood, WoodNeed);
+            world.Market[Good.Wood].ConstructionDemand = WoodNeed;
+            Tick(world);
+
+            Assert.That(world.Market[Good.Wood].Demand, Is.EqualTo(WoodNeed * 2));
+            Assert.That(world.Market[Good.Wood].ConstructionDemand, Is.EqualTo(0));
+            Assert.That(world.Provinces[0].Groups.Select(g => g.ComfortSum), Is.All.EqualTo(500));
+            Assert.That(world.Market[Good.Wood].Price, Is.GreaterThan(150));
+        }
+
+        [Test]
         public void Tick_FoodTwiceAsExpensive_PeopleStillBuyAll()
         {
             var world = OneProvince(ResourceType.Grain, FoodNeed);

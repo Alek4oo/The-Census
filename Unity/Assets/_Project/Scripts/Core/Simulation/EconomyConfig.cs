@@ -30,12 +30,15 @@ namespace Census.Core.Simulation
         /// <summary>Gold per month for the court and the army.</summary>
         public int CourtAndArmy { get; }
 
+        /// <summary>The price and the time of raising a station by one level.</summary>
+        public StationUpgradeConfig StationUpgrade { get; }
+
         /// <summary>Throws ArgumentException if a good, resource, class or tax level has no number.</summary>
         public EconomyConfig(IReadOnlyDictionary<Good, int> basePrices,
             IReadOnlyDictionary<ResourceType, int> outputPer1000Workers, int jobsPerStationLevel,
             IReadOnlyDictionary<SocialClass, SocialClassConfig> classes, int productionTaxPerMille,
             IReadOnlyDictionary<TaxLevel, int> taxLevelPerMille, int salaryPerProvince,
-            int upkeepPerStationLevel, int courtAndArmy)
+            int upkeepPerStationLevel, int courtAndArmy, StationUpgradeConfig stationUpgrade)
         {
             _basePrices = CopyComplete(basePrices, nameof(basePrices));
             _outputPer1000Workers = CopyComplete(outputPer1000Workers, nameof(outputPer1000Workers));
@@ -46,6 +49,7 @@ namespace Census.Core.Simulation
             SalaryPerProvince = salaryPerProvince;
             UpkeepPerStationLevel = upkeepPerStationLevel;
             CourtAndArmy = courtAndArmy;
+            StationUpgrade = stationUpgrade ?? throw new ArgumentNullException(nameof(stationUpgrade));
         }
 
         /// <summary>The usual price of one unit, in 1/100 gold. The market price moves around it.</summary>

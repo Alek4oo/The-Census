@@ -26,7 +26,8 @@ namespace Census.Core.Tests
           ""taxLevelPerMille"": { ""Low"": 500, ""Normal"": 1000, ""High"": 1500 },
           ""salaryPerProvince"": 10,
           ""upkeepPerStationLevel"": 4,
-          ""courtAndArmy"": 500
+          ""courtAndArmy"": 500,
+          ""stationUpgrade"": { ""goldPerLevel"": 100, ""woodPerLevel"": 40, ""stonePerLevel"": 20, ""days"": 180 }
         }";
 
         public static EconomyConfig Create() => EconomyLoader.Load(Json);

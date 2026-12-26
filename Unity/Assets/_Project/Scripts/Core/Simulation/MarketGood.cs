@@ -20,8 +20,14 @@ namespace Census.Core.Simulation
         /// <summary>How much people would use if it cost the usual price.</summary>
         public long Need { get; internal set; }
 
-        /// <summary>How much people want to buy at the current price. Never more than Need.</summary>
+        /// <summary>
+        /// How much was wanted at the current price: what people could afford of their need,
+        /// and the materials for construction.
+        /// </summary>
         public long Demand { get; internal set; }
+
+        /// <summary>Materials ordered for construction, waiting for the next market day. Then 0 again.</summary>
+        public long ConstructionDemand { get; internal set; }
 
         public MarketGood(Good good, int price)
         {

@@ -95,6 +95,7 @@ namespace Census.Core.Tests
             yield return Change("Supply", w => w.Market[Good.Wood].Supply++);
             yield return Change("Need", w => w.Market[Good.Stone].Need++);
             yield return Change("Demand", w => w.Market[Good.Food].Demand++);
+            yield return Change("ConstructionDemand", w => w.Market[Good.Wood].ConstructionDemand++);
             yield return Change("Treasury", w => w.Countries[0].Treasury++);
             yield return ChangeBudget("ProductionTax", new MonthlyBudget(1, 0, 0, 0, 0, 0));
             yield return ChangeBudget("HeadTax", new MonthlyBudget(0, 1, 0, 0, 0, 0));
@@ -107,6 +108,7 @@ namespace Census.Core.Tests
             yield return Change("FoodSum", w => w.Provinces[1].Groups[0].FoodSum++);
             yield return Change("ComfortSum", w => w.Provinces[1].Groups[3].ComfortSum++);
             yield return Change("StationLevel", w => w.Provinces[1].Station.Level++);
+            yield return Change("StationUpgrade", w => w.Provinces[1].Station.UpgradeDoneDay = 0);
             yield return Change("StationOutput", w => w.Provinces[1].Station.LastOutput++);
             yield return Change("Harvest", w => w.Provinces[1].HarvestPerMille++);
             yield return Change("TaxLevel", w => w.Provinces[1].TaxLevel = TaxLevel.Low);

@@ -49,11 +49,18 @@ namespace Census.Core.Data
             var upkeep = ReadNumber(file.UpkeepPerStationLevel, "upkeepPerStationLevel", 0, errors);
             var courtAndArmy = ReadNumber(file.CourtAndArmy, "courtAndArmy", 0, errors);
 
+            var upgrade = file.StationUpgrade ?? new StationUpgradeDto(); // so that every number is reported missing
+            var upgradeGold = ReadNumber(upgrade.GoldPerLevel, "stationUpgrade.goldPerLevel", 0, errors);
+            var upgradeWood = ReadNumber(upgrade.WoodPerLevel, "stationUpgrade.woodPerLevel", 0, errors);
+            var upgradeStone = ReadNumber(upgrade.StonePerLevel, "stationUpgrade.stonePerLevel", 0, errors);
+            var upgradeDays = ReadNumber(upgrade.Days, "stationUpgrade.days", 1, errors);
+
             if (errors.Count > 0)
                 throw new DataValidationException(FileName, errors);
 
             return new EconomyConfig(basePrices, output, jobs, classes, productionTax, taxLevels,
-                salary, upkeep, courtAndArmy);
+                salary, upkeep, courtAndArmy,
+                new StationUpgradeConfig(upgradeGold, upgradeWood, upgradeStone, upgradeDays));
         }
 
         private static Dictionary<SocialClass, SocialClassConfig> ReadClasses(

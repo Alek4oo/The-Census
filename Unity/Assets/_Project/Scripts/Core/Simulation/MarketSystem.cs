@@ -7,7 +7,7 @@ namespace Census.Core.Simulation
     /// <summary>
     /// Every month, after production, the market does this for each good:
     ///   1. adds up what the stations produced and what people need;
-    ///   2. finds how much they want to buy at the current price;
+    ///   2. finds how much they want to buy at the current price, and adds the materials for construction;
     ///   3. shares what there is equally, and each group remembers how well its need was met;
     ///   4. sets the price for the next month.
     /// </summary>
@@ -23,9 +23,11 @@ namespace Census.Core.Simulation
 
                 good.Supply = Supply(world, good.Good);
                 good.Need = Need(world, good.Good);
-                good.Demand = Demand(good, basePrice);
+                var peopleDemand = PeopleDemand(good, basePrice);
+                good.Demand = peopleDemand + good.ConstructionDemand;
+                good.ConstructionDemand = 0;
 
-                Share(world, good);
+                Share(world, good, peopleDemand);
 
                 good.Price = PriceFormula.Next(basePrice, good.Price, good.Demand, good.Supply);
             }
@@ -50,7 +52,7 @@ namespace Census.Core.Simulation
         /// Everybody must eat, so food is bought at any price. Of the other goods people buy less when
         /// they are expensive: at twice the usual price, half. Low prices do not make them buy more.
         /// </summary>
-        private static long Demand(MarketGood good, int basePrice)
+        private static long PeopleDemand(MarketGood good, int basePrice)
         {
             if (good.Good == Good.Food)
                 return good.Need;
@@ -58,10 +60,10 @@ namespace Census.Core.Simulation
         }
 
         /// <summary>Adds this month to the sums of each group: from 0 (got nothing) to 1000 (got everything).</summary>
-        private static void Share(World world, MarketGood good)
+        private static void Share(World world, MarketGood good, long peopleDemand)
         {
-            // The same part for everyone: there is one market and no group is served first.
-            var bought = Math.Min(good.Supply, good.Demand);
+            // The same part for everyone: there is one market and nobody is served first, not even the builders.
+            var bought = good.Supply >= good.Demand ? peopleDemand : good.Supply * peopleDemand / good.Demand;
             // If nobody needs anything, everybody has enough. This also avoids dividing by 0.
             var met = good.Need == 0 ? 1000 : (int)(bought * 1000 / good.Need);
 

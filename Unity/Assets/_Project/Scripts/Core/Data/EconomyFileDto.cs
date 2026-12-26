@@ -18,6 +18,16 @@ namespace Census.Core.Data
         public int? SalaryPerProvince { get; set; }
         public int? UpkeepPerStationLevel { get; set; }
         public int? CourtAndArmy { get; set; }
+        public StationUpgradeDto StationUpgrade { get; set; }
+    }
+
+    /// <summary>The cost of a station upgrade as written in economy.json, before it is checked.</summary>
+    public sealed class StationUpgradeDto
+    {
+        public int? GoldPerLevel { get; set; }
+        public int? WoodPerLevel { get; set; }
+        public int? StonePerLevel { get; set; }
+        public int? Days { get; set; }
     }
 
     /// <summary>One social class as written in economy.json, before it is checked.</summary>

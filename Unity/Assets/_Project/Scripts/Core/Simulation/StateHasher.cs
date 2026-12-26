@@ -29,6 +29,7 @@ namespace Census.Core.Simulation
                 hash = Add(hash, good.Supply);
                 hash = Add(hash, good.Need);
                 hash = Add(hash, good.Demand);
+                hash = Add(hash, good.ConstructionDemand);
             }
 
             foreach (var country in world.Countries)
@@ -49,6 +50,7 @@ namespace Census.Core.Simulation
                 hash = Add(hash, province.OwnerId);
                 hash = Add(hash, (int)province.TaxLevel);
                 hash = Add(hash, province.Station.Level);
+                hash = Add(hash, province.Station.UpgradeDoneDay ?? -1); // no day is negative
                 hash = Add(hash, province.Station.LastOutput);
                 hash = Add(hash, province.HarvestPerMille);
 
