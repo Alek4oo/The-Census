@@ -40,6 +40,7 @@ namespace Census.Core.Simulation
                 new ProductionSystem(),
                 new MarketSystem(), // sells what was just produced
                 new BudgetSystem(), // taxes it at the new prices
+                new ReportSystem(), // must be the last monthly system
                 new PopulationGrowthSystem(),
                 new HarvestSystem()
             });

@@ -31,6 +31,9 @@ namespace Census.Core.Simulation
         /// <summary>The prices, and what was sold last month.</summary>
         public Market Market { get; }
 
+        /// <summary>What the player knows. The UI reads this and not the real values.</summary>
+        public KnowledgeBase Knowledge { get; }
+
         /// <summary>Always ordered by id, so every run visits them in the same order.</summary>
         public IReadOnlyList<Country> Countries { get; }
 
@@ -58,6 +61,10 @@ namespace Census.Core.Simulation
                     throw new ArgumentException($"Duplicate country id {country.Id}.", nameof(countries));
                 _countriesById.Add(country.Id, country);
             }
+
+            if (!_countriesById.TryGetValue(WorldFactory.OttomanEmpireId, out var player))
+                throw new ArgumentException("The country of the player is missing.", nameof(countries));
+            Knowledge = new KnowledgeBase(player);
 
             var provinceList = provinces.OrderBy(p => p.ProvinceId).ToArray();
             foreach (var state in provinceList)

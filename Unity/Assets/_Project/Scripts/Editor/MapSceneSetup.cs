@@ -10,7 +10,8 @@ namespace Census.Editor
 {
     /// <summary>
     /// Menu Census → Setup Map Scene: builds the map part of Main.unity (map sprite with MapView, painter and
-    /// highlight, camera with MapCameraController, GameBootstrap, SimulationDriver, province panel, top bar).
+    /// highlight, camera with MapCameraController, GameBootstrap, SimulationDriver, province panel, top bar,
+    /// resources panel).
     /// Safe to run again: it reuses objects that already exist.
     /// </summary>
     public static class MapSceneSetup
@@ -24,6 +25,7 @@ namespace Census.Editor
         private const string PanelSettingsPath = "Assets/_Project/UI/PanelSettings.asset";
         private const string ProvincePanelPath = "Assets/_Project/UI/ProvincePanel.uxml";
         private const string TopBarPath = "Assets/_Project/UI/TopBar.uxml";
+        private const string ResourcesPanelPath = "Assets/_Project/UI/ResourcesPanel.uxml";
 
         [MenuItem("Census/Setup Map Scene")]
         public static void Setup()
@@ -89,6 +91,7 @@ namespace Census.Editor
 
             SetupProvincePanel(mapView);
             SetupTopBar(bootstrap, driver);
+            SetupResourcesPanel(bootstrap);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -141,6 +144,31 @@ namespace Census.Editor
             var serialized = new SerializedObject(controller);
             serialized.FindProperty("bootstrap").objectReferenceValue = bootstrap;
             serialized.FindProperty("driver").objectReferenceValue = driver;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void SetupResourcesPanel(GameBootstrap bootstrap)
+        {
+            var tree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(ResourcesPanelPath);
+            if (tree == null)
+            {
+                Debug.LogError($"No UXML at {ResourcesPanelPath}.");
+                return;
+            }
+
+            var panel = FindOrCreate("Resources Panel");
+            var document = panel.GetComponent<UIDocument>();
+            if (document == null)
+                document = panel.AddComponent<UIDocument>();
+            document.panelSettings = LoadOrCreatePanelSettings();
+            document.visualTreeAsset = tree;
+
+            var controller = panel.GetComponent<ResourcesPanelController>();
+            if (controller == null)
+                controller = panel.AddComponent<ResourcesPanelController>();
+            var serialized = new SerializedObject(controller);
+            serialized.FindProperty("bootstrap").objectReferenceValue = bootstrap;
+            serialized.FindProperty("topBar").objectReferenceValue = Object.FindAnyObjectByType<TopBarController>();
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 

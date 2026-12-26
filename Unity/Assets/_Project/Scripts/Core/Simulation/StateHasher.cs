@@ -36,12 +36,7 @@ namespace Census.Core.Simulation
             {
                 hash = Add(hash, country.Id);
                 hash = Add(hash, country.Treasury);
-                hash = Add(hash, country.LastBudget.ProductionTax);
-                hash = Add(hash, country.LastBudget.HeadTax);
-                hash = Add(hash, country.LastBudget.GoldMines);
-                hash = Add(hash, country.LastBudget.Salaries);
-                hash = Add(hash, country.LastBudget.StationUpkeep);
-                hash = Add(hash, country.LastBudget.CourtAndArmy);
+                hash = AddBudget(hash, country.LastBudget);
             }
 
             foreach (var province in world.Provinces)
@@ -62,7 +57,33 @@ namespace Census.Core.Simulation
                 }
             }
 
-            return hash;
+            return AddReport(hash, world.Knowledge.LatestEconomy);
+        }
+
+        private static ulong AddBudget(ulong hash, MonthlyBudget budget)
+        {
+            hash = Add(hash, budget.ProductionTax);
+            hash = Add(hash, budget.HeadTax);
+            hash = Add(hash, budget.GoldMines);
+            hash = Add(hash, budget.Salaries);
+            hash = Add(hash, budget.StationUpkeep);
+            return Add(hash, budget.CourtAndArmy);
+        }
+
+        private static ulong AddReport(ulong hash, EconomyReport report)
+        {
+            if (report == null)
+                return Add(hash, 0);
+
+            hash = Add(hash, report.Date.Ticks);
+            foreach (var good in report.Goods)
+            {
+                hash = Add(hash, good.Output);
+                hash = Add(hash, good.Need);
+                hash = Add(hash, good.Price);
+                hash = Add(hash, good.PreviousPrice);
+            }
+            return AddBudget(hash, report.Budget);
         }
 
         /// <summary>Mixes the 8 bytes of one number into the hash, one byte at a time.</summary>

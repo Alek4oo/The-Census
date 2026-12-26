@@ -103,6 +103,8 @@ namespace Census.Core.Tests
             yield return ChangeBudget("Salaries", new MonthlyBudget(0, 0, 0, 1, 0, 0));
             yield return ChangeBudget("StationUpkeep", new MonthlyBudget(0, 0, 0, 0, 1, 0));
             yield return ChangeBudget("CourtAndArmy", new MonthlyBudget(0, 0, 0, 0, 0, 1));
+            yield return Change("Report", w => w.Knowledge.LatestEconomy =
+                new EconomyReport(w.Clock.Date, new GoodReport[0], MonthlyBudget.Empty));
             yield return Change("Owner", w => w.Provinces[1].OwnerId = 2);
             yield return Change("GroupSize", w => w.Provinces[1].Groups[0].Size++);
             yield return Change("FoodSum", w => w.Provinces[1].Groups[0].FoodSum++);
