@@ -27,8 +27,12 @@ namespace Census.Core.Simulation
         /// <summary>Expense: the court and the army.</summary>
         public long CourtAndArmy { get; }
 
+        public long Income => ProductionTax + HeadTax + GoldMines;
+
+        public long Expenses => Salaries + StationUpkeep + CourtAndArmy;
+
         /// <summary>By how much the treasury changed. Negative when the country lost money.</summary>
-        public long Balance => ProductionTax + HeadTax + GoldMines - Salaries - StationUpkeep - CourtAndArmy;
+        public long Balance => Income - Expenses;
 
         public MonthlyBudget(long productionTax, long headTax, long goldMines,
             long salaries, long stationUpkeep, long courtAndArmy)

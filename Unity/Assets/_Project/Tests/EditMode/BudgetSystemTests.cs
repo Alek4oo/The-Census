@@ -1,11 +1,8 @@
 using System;
-using System.IO;
 using System.Linq;
-using Census.Core.Data;
 using Census.Core.Model;
 using Census.Core.Simulation;
 using NUnit.Framework;
-using UnityEngine;
 
 namespace Census.Core.Tests
 {
@@ -130,10 +127,7 @@ namespace Census.Core.Tests
         [Test]
         public void RealData_FirstMonth_BringsASmallProfit()
         {
-            var data = Path.Combine(Application.streamingAssetsPath, "Data");
-            var simulation = GameSimulation.CreateNew(
-                ProvinceLoader.Load(File.ReadAllText(Path.Combine(data, "provinces.json"))),
-                EconomyLoader.Load(File.ReadAllText(Path.Combine(data, "economy.json"))), 42);
+            var simulation = RealGame.Create(42);
 
             while (simulation.World.Clock.Date.Month == 1)
                 simulation.AdvanceDay();

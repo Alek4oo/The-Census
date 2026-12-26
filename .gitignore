@@ -75,3 +75,6 @@ Desktop.ini
 !/ci/*.csproj
 /ci/bin/
 /ci/obj/
+
+# Output of the balance tools
+/tools/balance/out/
