@@ -35,6 +35,12 @@ namespace Census.Core.Simulation
             {
                 hash = Add(hash, country.Id);
                 hash = Add(hash, country.Treasury);
+                hash = Add(hash, country.LastBudget.ProductionTax);
+                hash = Add(hash, country.LastBudget.HeadTax);
+                hash = Add(hash, country.LastBudget.GoldMines);
+                hash = Add(hash, country.LastBudget.Salaries);
+                hash = Add(hash, country.LastBudget.StationUpkeep);
+                hash = Add(hash, country.LastBudget.CourtAndArmy);
             }
 
             foreach (var province in world.Provinces)

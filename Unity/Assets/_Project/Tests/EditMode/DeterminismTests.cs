@@ -96,6 +96,12 @@ namespace Census.Core.Tests
             yield return Change("Need", w => w.Market[Good.Stone].Need++);
             yield return Change("Demand", w => w.Market[Good.Food].Demand++);
             yield return Change("Treasury", w => w.Countries[0].Treasury++);
+            yield return ChangeBudget("ProductionTax", new MonthlyBudget(1, 0, 0, 0, 0, 0));
+            yield return ChangeBudget("HeadTax", new MonthlyBudget(0, 1, 0, 0, 0, 0));
+            yield return ChangeBudget("GoldMines", new MonthlyBudget(0, 0, 1, 0, 0, 0));
+            yield return ChangeBudget("Salaries", new MonthlyBudget(0, 0, 0, 1, 0, 0));
+            yield return ChangeBudget("StationUpkeep", new MonthlyBudget(0, 0, 0, 0, 1, 0));
+            yield return ChangeBudget("CourtAndArmy", new MonthlyBudget(0, 0, 0, 0, 0, 1));
             yield return Change("Owner", w => w.Provinces[1].OwnerId = 2);
             yield return Change("GroupSize", w => w.Provinces[1].Groups[0].Size++);
             yield return Change("FoodSum", w => w.Provinces[1].Groups[0].FoodSum++);
@@ -104,6 +110,11 @@ namespace Census.Core.Tests
             yield return Change("StationOutput", w => w.Provinces[1].Station.LastOutput++);
             yield return Change("Harvest", w => w.Provinces[1].HarvestPerMille++);
             yield return Change("TaxLevel", w => w.Provinces[1].TaxLevel = TaxLevel.Low);
+        }
+
+        private static TestCaseData ChangeBudget(string line, MonthlyBudget budget)
+        {
+            return Change("Budget" + line, w => w.Countries[0].LastBudget = budget);
         }
 
         private static TestCaseData Change(string name, Action<World> change)
