@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Runs the EditMode tests of Census.Core without Unity. Used by .github/workflows/ci.yml. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- The same C# version as Unity, so code that Unity cannot compile fails here too. -->
+    <LangVersion>9.0</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Unity/Assets/_Project/Scripts/Core/**/*.cs" LinkBase="Core" />
+    <Compile Include="../Unity/Assets/_Project/Tests/EditMode/**/*.cs" LinkBase="Tests" />
+    <!-- Needs the Unity Editor (reads the PNG through AssetDatabase). -->
+    <Compile Remove="../Unity/Assets/_Project/Tests/EditMode/ProvinceIdMapTests.cs" />
+    <None Include="../Unity/Assets/StreamingAssets/Data/*.json" LinkBase="Data" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="6.4.0" />
+  </ItemGroup>
+</Project>
