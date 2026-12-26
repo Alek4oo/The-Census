@@ -122,16 +122,16 @@ namespace Census.Core.Tests
         }
 
         [Test]
-        public void CreateNew_PopulationChangesOnlyAtNewYearAndStaysInRange()
+        public void CreateNew_TooLittleFood_PopulationShrinksButOnlyAtNewYear()
         {
+            // One small farm cannot feed the 20000 people of the two provinces.
             var simulation = GameSimulation.CreateNew(SmallMap(), TestEconomy.Create(), 42);
 
             Advance(simulation, 365);
             Assert.That(simulation.World.Provinces.Select(p => p.Population), Is.All.EqualTo(10000));
 
             simulation.AdvanceDay(); // 1 January 1769
-            Assert.That(simulation.World.Provinces.Select(p => p.Population), Is.All.InRange(9950, 10150));
-            Assert.That(simulation.World.Provinces.Select(p => p.Population), Has.Some.Not.EqualTo(10000));
+            Assert.That(simulation.World.Provinces.Select(p => p.Population), Is.All.InRange(8000, 9500));
         }
     }
 }
