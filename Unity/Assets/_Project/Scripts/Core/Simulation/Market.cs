@@ -5,7 +5,8 @@ using Census.Core.Model;
 
 namespace Census.Core.Simulation
 {
-    /// <summary>The market. There is one for the whole empire, so a good has the same price everywhere.</summary>
+    /// <summary>The market. There is one for the whole empire. What buyers pay in a
+    /// province also depends on the transport, see LocalPrices.</summary>
     public sealed class Market
     {
         /// <summary>One entry for each good, always in the order of the Good enum.</summary>

@@ -19,6 +19,7 @@ namespace Census.Core.Data
         public int? UpkeepPerStationLevel { get; set; }
         public int? CourtAndArmy { get; set; }
         public StationUpgradeDto StationUpgrade { get; set; }
+        public List<int?> LocalPricePerMille { get; set; }
     }
 
     /// <summary>The cost of a station upgrade as written in economy.json, before it is checked.</summary>

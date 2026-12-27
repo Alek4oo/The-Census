@@ -133,7 +133,7 @@ namespace Census.Core.Tests
                 simulation.AdvanceDay();
 
             var budget = simulation.World.Countries[0].LastBudget;
-            Assert.That(budget.ProductionTax, Is.EqualTo(640).Within(2));
+            Assert.That(budget.ProductionTax, Is.EqualTo(633).Within(2));
             Assert.That(budget.HeadTax, Is.EqualTo(409).Within(2));
             Assert.That(budget.GoldMines, Is.EqualTo(120).Within(2));
             Assert.That(budget.Salaries, Is.EqualTo(330));

@@ -55,12 +55,14 @@ namespace Census.Core.Data
             var upgradeStone = ReadNumber(upgrade.StonePerLevel, "stationUpgrade.stonePerLevel", 0, errors);
             var upgradeDays = ReadNumber(upgrade.Days, "stationUpgrade.days", 1, errors);
 
+            var localPrices = ReadLocalPrices(file.LocalPricePerMille, errors);
+
             if (errors.Count > 0)
                 throw new DataValidationException(FileName, errors);
 
             return new EconomyConfig(basePrices, output, jobs, classes, productionTax, taxLevels,
                 salary, upkeep, courtAndArmy,
-                new StationUpgradeConfig(upgradeGold, upgradeWood, upgradeStone, upgradeDays));
+                new StationUpgradeConfig(upgradeGold, upgradeWood, upgradeStone, upgradeDays), localPrices);
         }
 
         private static Dictionary<SocialClass, SocialClassConfig> ReadClasses(
@@ -93,6 +95,25 @@ namespace Census.Core.Data
                 var sum = result.Values.Sum(c => (long)c.SharePerMille);
                 if (sum != 1000)
                     errors.Add($"classes: the shares add up to {sum}, not 1000.");
+            }
+            return result;
+        }
+
+        /// <summary>Reads the prices by distance. Farther from the producer must never be cheaper.</summary>
+        private static List<int> ReadLocalPrices(List<int?> source, List<string> errors)
+        {
+            const string where = "localPricePerMille";
+            if (source == null || source.Count == 0)
+            {
+                errors.Add($"{where}: missing.");
+                return new List<int>();
+            }
+
+            var result = source.Select((value, i) => ReadNumber(value, $"{where}[{i}]", 1, errors)).ToList();
+            for (var i = 1; i < result.Count; i++)
+            {
+                if (result[i] < result[i - 1])
+                    errors.Add($"{where}[{i}]: {result[i]} is less than the number before it.");
             }
             return result;
         }

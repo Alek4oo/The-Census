@@ -28,6 +28,7 @@ namespace Census.Game.UI
         private Label _name;
         private Label _capital;
         private Label _resource;
+        private Label _prices;
         private Label _station;
         private Label _error;
         private Button _close;
@@ -44,6 +45,7 @@ namespace Census.Game.UI
             _name = root.Q<Label>("name");
             _capital = root.Q<Label>("capital");
             _resource = root.Q<Label>("resource");
+            _prices = root.Q<Label>("prices");
             _station = root.Q<Label>("station");
             _error = root.Q<Label>("error");
             _close = root.Q<Button>("close");
@@ -53,8 +55,8 @@ namespace Census.Game.UI
             _upgrade = root.Q<Button>("upgrade");
 
             if (_panel == null || _orders == null || _name == null || _capital == null || _resource == null
-                || _station == null || _error == null || _close == null || _taxLow == null || _taxNormal == null
-                || _taxHigh == null || _upgrade == null)
+                || _prices == null || _station == null || _error == null || _close == null || _taxLow == null
+                || _taxNormal == null || _taxHigh == null || _upgrade == null)
             {
                 Debug.LogError("ProvincePanelController: ProvincePanel.uxml is missing an element.");
                 enabled = false;
@@ -146,6 +148,7 @@ namespace Census.Game.UI
             _resource.text = $"Resource: {province.Resource}";
             _capital.style.display = province.IsCapital ? DisplayStyle.Flex : DisplayStyle.None;
             ShowError(null);
+            ShowPrices();
             ShowOrders();
             _panel.style.display = DisplayStyle.Flex;
         }
@@ -156,8 +159,32 @@ namespace Census.Game.UI
             _panel.style.display = DisplayStyle.None;
         }
 
-        // The upgrade can finish on any day, and its price follows the market.
-        private void OnDayAdvanced(DateTime date) => ShowOrders();
+        private void OnDayAdvanced(DateTime date)
+        {
+            if (date.Day == 1)
+                ShowPrices(); // new prices come with the monthly report
+            ShowOrders(); // the upgrade can finish on any day
+        }
+
+        /// <summary>What people pay here. Cheaper near the producers, more expensive far from them.</summary>
+        private void ShowPrices()
+        {
+            if (_province == null)
+                return;
+
+            var text = "Local prices:";
+            foreach (Good good in Enum.GetValues(typeof(Good)))
+            {
+                var price = _simulation.World.Knowledge.GetLocalPrice(_province.Id, good);
+                if (price == null)
+                {
+                    text = "Local prices: no reports yet";
+                    break;
+                }
+                text += $"\n   {good}  " + (price.Value / 100m).ToString("0.00", CultureInfo.InvariantCulture);
+            }
+            _prices.text = text;
+        }
 
         /// <summary>Shows the current tax and station, or nothing if the province is not the player's.</summary>
         private void ShowOrders()

@@ -608,6 +608,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Census.Game::Census.Game.UI.ProvincePanelController
   mapView: {fileID: 258847186}
+  bootstrap: {fileID: 410690518}
 --- !u!114 &655006407
 MonoBehaviour:
   m_ObjectHideFlags: 0

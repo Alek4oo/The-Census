@@ -20,16 +20,22 @@ namespace Census.Core.Simulation
         }
 
         /// <summary>
-        /// The price in gold of the next level after this one: the builders, and the wood and stone
-        /// at today's market prices.
+        /// The price in gold of the next level of the station: the builders, and the wood and stone
+        /// at today's prices in the province.
         /// </summary>
-        public static long Cost(World world, int level)
+        public static long Cost(World world, ProvinceState province)
         {
             var upgrade = world.Economy.StationUpgrade;
-            // Market prices are in 1/100 gold.
-            var materials = (long)upgrade.WoodPerLevel * level * world.Market[Good.Wood].Price
-                + (long)upgrade.StonePerLevel * level * world.Market[Good.Stone].Price;
+            var level = province.Station.Level;
+            // Prices are in 1/100 gold.
+            var materials = (long)upgrade.WoodPerLevel * level * PriceIn(world, province, Good.Wood)
+                + (long)upgrade.StonePerLevel * level * PriceIn(world, province, Good.Stone);
             return (long)upgrade.GoldPerLevel * level + materials / 100;
+        }
+
+        private static int PriceIn(World world, ProvinceState province, Good good)
+        {
+            return world.LocalPrices.Of(province.ProvinceId, good, world.Market[good].Price);
         }
 
         public CommandResult Validate(World world)
@@ -45,7 +51,7 @@ namespace Census.Core.Simulation
             if (province.Station.Level >= Province.MaxStationLevel)
                 return CommandResult.Fail($"The station in {name} is already at the highest level.");
 
-            var cost = Cost(world, province.Station.Level);
+            var cost = Cost(world, province);
             if (country.Treasury < cost)
                 return CommandResult.Fail(
                     $"Not enough gold: the upgrade costs {cost}, but the treasury has {country.Treasury}.");
@@ -62,7 +68,7 @@ namespace Census.Core.Simulation
             var upgrade = world.Economy.StationUpgrade;
             var station = province.Station;
 
-            country.Treasury -= Cost(world, station.Level);
+            country.Treasury -= Cost(world, province);
 
             // The materials are bought together with everything else on the next market day.
             // Market amounts are in 1/1000 of a unit.

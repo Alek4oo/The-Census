@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Census.Core.Model;
 
 namespace Census.Core.Simulation
@@ -14,6 +15,7 @@ namespace Census.Core.Simulation
         private readonly Dictionary<ResourceType, int> _outputPer1000Workers;
         private readonly Dictionary<SocialClass, SocialClassConfig> _classes;
         private readonly Dictionary<TaxLevel, int> _taxLevelPerMille;
+        private readonly int[] _localPricePerMille;
 
         /// <summary>How many workers one level of a station can use.</summary>
         public int JobsPerStationLevel { get; }
@@ -38,7 +40,8 @@ namespace Census.Core.Simulation
             IReadOnlyDictionary<ResourceType, int> outputPer1000Workers, int jobsPerStationLevel,
             IReadOnlyDictionary<SocialClass, SocialClassConfig> classes, int productionTaxPerMille,
             IReadOnlyDictionary<TaxLevel, int> taxLevelPerMille, int salaryPerProvince,
-            int upkeepPerStationLevel, int courtAndArmy, StationUpgradeConfig stationUpgrade)
+            int upkeepPerStationLevel, int courtAndArmy, StationUpgradeConfig stationUpgrade,
+            IReadOnlyList<int> localPricePerMille)
         {
             _basePrices = CopyComplete(basePrices, nameof(basePrices));
             _outputPer1000Workers = CopyComplete(outputPer1000Workers, nameof(outputPer1000Workers));
@@ -50,6 +53,9 @@ namespace Census.Core.Simulation
             UpkeepPerStationLevel = upkeepPerStationLevel;
             CourtAndArmy = courtAndArmy;
             StationUpgrade = stationUpgrade ?? throw new ArgumentNullException(nameof(stationUpgrade));
+            if (localPricePerMille == null || localPricePerMille.Count == 0)
+                throw new ArgumentException("There must be at least one local price.", nameof(localPricePerMille));
+            _localPricePerMille = localPricePerMille.ToArray();
         }
 
         /// <summary>The usual price of one unit, in 1/100 gold. The market price moves around it.</summary>
@@ -65,6 +71,15 @@ namespace Census.Core.Simulation
 
         /// <summary>By how much a tax level multiplies the taxes, in 1/1000. Normal is 1000.</summary>
         public int TaxLevelPerMille(TaxLevel level) => _taxLevelPerMille[level];
+
+        /// <summary>
+        /// What buyers pay in 1/1000 of the market price, when the nearest producer is this many borders away
+        /// (0 = in the same province). Farther than the end of the list the price stays the same.
+        /// </summary>
+        public int LocalPricePerMille(int distance)
+        {
+            return _localPricePerMille[Math.Min(distance, _localPricePerMille.Length - 1)];
+        }
 
         /// <summary>Copies the numbers, so nobody can change them later, and checks that none is missing.</summary>
         private static Dictionary<TKey, TValue> CopyComplete<TKey, TValue>(

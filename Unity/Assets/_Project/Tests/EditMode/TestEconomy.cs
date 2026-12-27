@@ -5,7 +5,8 @@ namespace Census.Core.Tests
 {
     /// <summary>
     /// The economy numbers used by the tests, and provinces made with them. Fixed here, so that
-    /// balancing the real economy.json does not break tests that check formulas.
+    /// balancing the real economy.json does not break tests that check formulas. Local prices are switched off:
+    /// every province pays the market price. LocalPricesTests switches them on.
     /// </summary>
     internal static class TestEconomy
     {
@@ -27,7 +28,8 @@ namespace Census.Core.Tests
           ""salaryPerProvince"": 10,
           ""upkeepPerStationLevel"": 4,
           ""courtAndArmy"": 500,
-          ""stationUpgrade"": { ""goldPerLevel"": 100, ""woodPerLevel"": 40, ""stonePerLevel"": 20, ""days"": 180 }
+          ""stationUpgrade"": { ""goldPerLevel"": 100, ""woodPerLevel"": 40, ""stonePerLevel"": 20, ""days"": 180 },
+          ""localPricePerMille"": [1000]
         }";
 
         public static EconomyConfig Create() => EconomyLoader.Load(Json);

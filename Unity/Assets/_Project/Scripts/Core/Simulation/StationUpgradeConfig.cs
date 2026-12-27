@@ -11,10 +11,10 @@ namespace Census.Core.Simulation
         /// <summary>Gold for the builders.</summary>
         public int GoldPerLevel { get; }
 
-        /// <summary>Units of wood, bought at the market price.</summary>
+        /// <summary>Units of wood, bought at the price in the province.</summary>
         public int WoodPerLevel { get; }
 
-        /// <summary>Units of stone, bought at the market price.</summary>
+        /// <summary>Units of stone, bought at the price in the province.</summary>
         public int StonePerLevel { get; }
 
         /// <summary>How many days the work takes, the same for every level.</summary>

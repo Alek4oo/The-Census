@@ -37,7 +37,10 @@ namespace Census.Core.Tests
         [TestCase(4, 880)]
         public void Cost_AtTheBasePrices(int level, long expected)
         {
-            Assert.That(UpgradeStationCommand.Cost(NewGame().World, level), Is.EqualTo(expected));
+            var world = NewGame().World;
+            world.Provinces[0].Station.Level = level;
+
+            Assert.That(UpgradeStationCommand.Cost(world, world.Provinces[0]), Is.EqualTo(expected));
         }
 
         [Test]
@@ -46,7 +49,7 @@ namespace Census.Core.Tests
             var world = NewGame().World;
             world.Market[Good.Wood].Price = 300;
 
-            Assert.That(UpgradeStationCommand.Cost(world, 2), Is.EqualTo(560));
+            Assert.That(UpgradeStationCommand.Cost(world, world.Provinces[0]), Is.EqualTo(560));
         }
 
         [Test]

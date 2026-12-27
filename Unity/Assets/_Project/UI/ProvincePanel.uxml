@@ -7,6 +7,7 @@
         </ui:VisualElement>
         <ui:Label name="capital" text="Capital" class="province-panel__capital" />
         <ui:Label name="resource" text="Resource: Grain" class="province-panel__row" />
+        <ui:Label name="prices" text="Local prices: no reports yet" class="province-panel__row province-panel__prices" />
         <!-- Only for the player's own provinces. -->
         <ui:VisualElement name="orders" class="province-panel__orders">
             <ui:Label name="tax-label" text="Tax" class="province-panel__row" />

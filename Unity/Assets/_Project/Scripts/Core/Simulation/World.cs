@@ -31,6 +31,9 @@ namespace Census.Core.Simulation
         /// <summary>The prices, and what was sold last month.</summary>
         public Market Market { get; }
 
+        /// <summary>By how much the prices in each province differ from those of the market.</summary>
+        public LocalPrices LocalPrices { get; }
+
         /// <summary>What the player knows. The UI reads this and not the real values.</summary>
         public KnowledgeBase Knowledge { get; }
 
@@ -47,6 +50,7 @@ namespace Census.Core.Simulation
             Map = map ?? throw new ArgumentNullException(nameof(map));
             Economy = economy ?? throw new ArgumentNullException(nameof(economy));
             Market = new Market(economy);
+            LocalPrices = new LocalPrices(map, economy);
             Clock = clock ?? throw new ArgumentNullException(nameof(clock));
             Random = random ?? throw new ArgumentNullException(nameof(random));
             if (countries == null)

@@ -58,6 +58,12 @@
     margin: 0;
 }
 
+/* The text has one line for each good. */
+.province-panel__prices {
+    margin-top: 8px;
+    white-space: pre;
+}
+
 .province-panel__orders {
     margin-top: 10px;
     padding-top: 10px;

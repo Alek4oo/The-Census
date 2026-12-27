@@ -13,7 +13,7 @@ namespace Census.Core.Simulation
         /// <summary>Whole units that the people needed this month.</summary>
         public long Need { get; }
 
-        /// <summary>Price of one unit in 1/100 gold.</summary>
+        /// <summary>Market price of one unit in 1/100 gold.</summary>
         public int Price { get; }
 
         /// <summary>The price in the month before, in 1/100 gold.</summary>

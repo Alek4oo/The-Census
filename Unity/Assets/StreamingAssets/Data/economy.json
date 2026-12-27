@@ -21,5 +21,6 @@
   "salaryPerProvince": 10,
   "upkeepPerStationLevel": 4,
   "courtAndArmy": 500,
-  "stationUpgrade": { "goldPerLevel": 100, "woodPerLevel": 40, "stonePerLevel": 20, "days": 180 }
+  "stationUpgrade": { "goldPerLevel": 100, "woodPerLevel": 40, "stonePerLevel": 20, "days": 180 },
+  "localPricePerMille": [800, 1000, 1100, 1200]
 }

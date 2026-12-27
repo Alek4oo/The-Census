@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Census.Core.Model;
 
 namespace Census.Core.Simulation
@@ -39,9 +40,20 @@ namespace Census.Core.Simulation
                 ? (DateTime?)null
                 : _world.Clock.Date.AddDays(station.UpgradeDoneDay.Value - _world.Clock.DayNumber);
             var cost = station.Level < Province.MaxStationLevel
-                ? UpgradeStationCommand.Cost(_world, station.Level)
+                ? UpgradeStationCommand.Cost(_world, province)
                 : (long?)null;
             return new ProvinceOrders(province.TaxLevel, station.Level, doneDate, cost);
+        }
+
+        /// <summary>
+        /// What buyers in a province pay for one unit, in 1/100 gold, by the last monthly report.
+        /// Null before the first report.
+        /// </summary>
+        public int? GetLocalPrice(int provinceId, Good good)
+        {
+            if (LatestEconomy == null)
+                return null;
+            return _world.LocalPrices.Of(provinceId, good, LatestEconomy.Goods.Single(g => g.Good == good).Price);
         }
     }
 }
