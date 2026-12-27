@@ -1,4 +1,7 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using Census.Core.Model;
 
 namespace Census.Core.Simulation
 {
@@ -10,24 +13,48 @@ namespace Census.Core.Simulation
     /// </summary>
     public sealed class ProvinceState
     {
+        /// <summary>HarvestPerMille in a normal year.</summary>
+        public const int NormalHarvest = 1000;
+
         /// <summary>Id of the Model.Province this state belongs to.</summary>
         public int ProvinceId { get; }
 
         /// <summary>Id of the Country that owns the province.</summary>
         public int OwnerId { get; internal set; }
 
-        public int Population { get; internal set; }
+        /// <summary>One group for each social class, always in the order of the SocialClass enum.</summary>
+        public IReadOnlyList<PopGroup> Groups { get; }
+
+        /// <summary>All people in the province. To change it, change the size of a group.</summary>
+        public int Population => Groups.Sum(g => g.Size);
+
+        public Station Station { get; }
+
+        /// <summary>
+        /// How good the harvest is this year, in 1/1000 of a normal one. Changes the output of grain,
+        /// meat and fish only.
+        /// </summary>
+        public int HarvestPerMille { get; internal set; } = NormalHarvest;
 
         public TaxLevel TaxLevel { get; internal set; }
 
-        public ProvinceState(int provinceId, int ownerId, int population, TaxLevel taxLevel = TaxLevel.Normal)
+        /// <summary>Throws ArgumentException if there is not exactly one group for each social class.</summary>
+        public ProvinceState(int provinceId, int ownerId, IEnumerable<PopGroup> groups, int stationLevel,
+            TaxLevel taxLevel = TaxLevel.Normal)
         {
-            if (population < 0)
-                throw new ArgumentOutOfRangeException(nameof(population), "Population must not be negative.");
+            if (groups == null)
+                throw new ArgumentNullException(nameof(groups));
+
+            var ordered = groups.OrderBy(g => g.Class).ToArray();
+            var classes = Enum.GetValues(typeof(SocialClass)).Cast<SocialClass>();
+            if (!ordered.Select(g => g.Class).SequenceEqual(classes))
+                throw new ArgumentException($"Province {provinceId} must have one group for each social class.",
+                    nameof(groups));
 
             ProvinceId = provinceId;
             OwnerId = ownerId;
-            Population = population;
+            Groups = Array.AsReadOnly(ordered);
+            Station = new Station(stationLevel);
             TaxLevel = taxLevel;
         }
     }

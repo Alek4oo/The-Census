@@ -10,21 +10,23 @@ namespace Census.Core.Simulation
         /// <summary>Id of the country the player controls.</summary>
         public const int OttomanEmpireId = 1;
 
-        // Placeholder numbers, the same for every province. The economy step replaces them with real data.
         private const long StartTreasury = 1000;
-        private const int StartPopulation = 10000;
 
         private static readonly DateTime StartDate = new DateTime(1768, 1, 1);
 
-        public static World CreateNew(ProvinceRegistry map, ulong seed)
+        public static World CreateNew(ProvinceRegistry map, EconomyConfig economy, ulong seed)
         {
             if (map == null)
                 throw new ArgumentNullException(nameof(map));
+            if (economy == null)
+                throw new ArgumentNullException(nameof(economy));
 
             var countries = new[] { new Country(OttomanEmpireId, "Ottoman Empire", StartTreasury) };
-            var provinces = map.All.Select(p => new ProvinceState(p.Id, OttomanEmpireId, StartPopulation));
+            var provinces = map.All.Select(p => new ProvinceState(p.Id, OttomanEmpireId,
+                PopGroup.Split(p.StartPopulation, economy), p.StartStationLevel));
 
-            return new World(map, new SimClock(StartDate), new DeterministicRandom(seed), countries, provinces);
+            return new World(map, economy, new SimClock(StartDate), new DeterministicRandom(seed),
+                countries, provinces);
         }
     }
 }

@@ -1,0 +1,19 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="ResourcesPanel.uss" />
+    <ui:VisualElement name="resources-panel" class="resources-panel">
+        <ui:Label text="Resources" class="resources-panel__title" />
+        <ui:Label name="report-date" text="No reports yet" class="resources-panel__date" />
+        <ui:VisualElement name="table">
+            <ui:VisualElement class="resources-panel__row resources-panel__row--header">
+                <ui:Label text="Resource" class="resources-panel__cell resources-panel__cell--name" />
+                <ui:Label text="Output" class="resources-panel__cell" />
+                <ui:Label text="Need" class="resources-panel__cell" />
+                <ui:Label text="Balance" class="resources-panel__cell" />
+                <ui:Label text="Price" class="resources-panel__cell" />
+                <ui:Label text="" class="resources-panel__cell resources-panel__cell--trend" />
+            </ui:VisualElement>
+            <!-- ResourcesPanelController adds one row for each good and one for gold. -->
+            <ui:VisualElement name="rows" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

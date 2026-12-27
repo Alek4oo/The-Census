@@ -30,5 +30,11 @@ namespace Census.Core.Tests
             var capital = registry.All.Single(p => p.IsCapital);
             Assert.That(capital.Key, Is.EqualTo("constantinople"));
         }
+
+        [Test]
+        public void ProvincesJson_StartsWith350000People()
+        {
+            Assert.That(ProvinceLoader.Load(ReadFile()).All.Sum(p => p.StartPopulation), Is.EqualTo(350000));
+        }
     }
 }

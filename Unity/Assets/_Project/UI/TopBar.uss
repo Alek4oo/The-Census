@@ -21,6 +21,14 @@
     margin: 0;
 }
 
+.top-bar__treasury {
+    width: 180px;
+    font-size: 16px;
+    color: rgb(214, 176, 84);
+    padding: 0;
+    margin: 0;
+}
+
 .top-bar__button {
     width: 34px;
     height: 32px;
@@ -40,6 +48,11 @@
 
 .top-bar__pause {
     width: 72px;
+}
+
+.top-bar__resources {
+    width: 110px;
+    margin-left: 16px;
 }
 
 .top-bar__button--active,

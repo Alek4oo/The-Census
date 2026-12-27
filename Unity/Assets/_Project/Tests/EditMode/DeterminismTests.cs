@@ -22,7 +22,7 @@ namespace Census.Core.Tests
                 new Province(1, "a", "A", 0x000001, ResourceType.Grain, true, new[] { 2 }),
                 new Province(2, "b", "B", 0x000002, ResourceType.Wood, false, new[] { 1, 3 }),
                 new Province(3, "c", "C", 0x000003, ResourceType.Fish, false, new[] { 2 })
-            }), seed);
+            }), TestEconomy.Create(), seed);
         }
 
         /// <summary>Plays ten years and gives each command on its day.</summary>
@@ -91,10 +91,34 @@ namespace Census.Core.Tests
             yield return Change("Date", w => w.Clock.AdvanceDay());
             yield return Change("Random", w => w.Random.NextInt(0, 10));
             yield return Change("Events", w => w.Events.Schedule(5, new EmptyEvent()));
+            yield return Change("Price", w => w.Market[Good.Food].Price++);
+            yield return Change("Supply", w => w.Market[Good.Wood].Supply++);
+            yield return Change("Need", w => w.Market[Good.Stone].Need++);
+            yield return Change("Demand", w => w.Market[Good.Food].Demand++);
+            yield return Change("ConstructionDemand", w => w.Market[Good.Wood].ConstructionDemand++);
             yield return Change("Treasury", w => w.Countries[0].Treasury++);
+            yield return ChangeBudget("ProductionTax", new MonthlyBudget(1, 0, 0, 0, 0, 0));
+            yield return ChangeBudget("HeadTax", new MonthlyBudget(0, 1, 0, 0, 0, 0));
+            yield return ChangeBudget("GoldMines", new MonthlyBudget(0, 0, 1, 0, 0, 0));
+            yield return ChangeBudget("Salaries", new MonthlyBudget(0, 0, 0, 1, 0, 0));
+            yield return ChangeBudget("StationUpkeep", new MonthlyBudget(0, 0, 0, 0, 1, 0));
+            yield return ChangeBudget("CourtAndArmy", new MonthlyBudget(0, 0, 0, 0, 0, 1));
+            yield return Change("Report", w => w.Knowledge.LatestEconomy =
+                new EconomyReport(w.Clock.Date, new GoodReport[0], MonthlyBudget.Empty));
             yield return Change("Owner", w => w.Provinces[1].OwnerId = 2);
-            yield return Change("Population", w => w.Provinces[1].Population++);
+            yield return Change("GroupSize", w => w.Provinces[1].Groups[0].Size++);
+            yield return Change("FoodSum", w => w.Provinces[1].Groups[0].FoodSum++);
+            yield return Change("ComfortSum", w => w.Provinces[1].Groups[3].ComfortSum++);
+            yield return Change("StationLevel", w => w.Provinces[1].Station.Level++);
+            yield return Change("StationUpgrade", w => w.Provinces[1].Station.UpgradeDoneDay = 0);
+            yield return Change("StationOutput", w => w.Provinces[1].Station.LastOutput++);
+            yield return Change("Harvest", w => w.Provinces[1].HarvestPerMille++);
             yield return Change("TaxLevel", w => w.Provinces[1].TaxLevel = TaxLevel.Low);
+        }
+
+        private static TestCaseData ChangeBudget(string line, MonthlyBudget budget)
+        {
+            return Change("Budget" + line, w => w.Countries[0].LastBudget = budget);
         }
 
         private static TestCaseData Change(string name, Action<World> change)

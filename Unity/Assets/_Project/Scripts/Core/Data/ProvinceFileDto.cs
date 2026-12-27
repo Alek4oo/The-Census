@@ -17,6 +17,8 @@ namespace Census.Core.Data
         public string Name { get; set; }
         public string Color { get; set; }
         public string Resource { get; set; }
+        public int? Population { get; set; }   // int?, because a missing number would silently become 0
+        public int? StationLevel { get; set; }
         public bool IsCapital { get; set; }
         public List<int> Neighbors { get; set; }
     }

@@ -7,8 +7,8 @@ using UnityEngine;
 namespace Census.Game
 {
     /// <summary>
-    /// The one place that knows where the game data lives. Loads provinces.json at start, creates
-    /// a new game from it and hands both to the rest of the game (map, panels, SimulationDriver).
+    /// The one place that knows where the game data lives. Loads provinces.json and economy.json
+    /// at start, creates a new game from them and hands both to the rest of the game (map, panels, SimulationDriver).
     /// Runs before other scripts so they can use Provinces and Simulation in their own Awake/Start.
     /// </summary>
     [DefaultExecutionOrder(-100)]
@@ -19,17 +19,18 @@ namespace Census.Game
 
         public ProvinceRegistry Provinces { get; private set; }
 
-        /// <summary>The running game, or null if the provinces failed to load.</summary>
+        /// <summary>The running game, or null if the data failed to load.</summary>
         public GameSimulation Simulation { get; private set; }
 
         private void Awake()
         {
-            var path = Path.Combine(Application.streamingAssetsPath, "Data", "provinces.json");
+            var folder = Path.Combine(Application.streamingAssetsPath, "Data");
             try
             {
-                Provinces = ProvinceLoader.Load(File.ReadAllText(path));
+                Provinces = ProvinceLoader.Load(File.ReadAllText(Path.Combine(folder, "provinces.json")));
                 Debug.Log($"Loaded {Provinces.Count} provinces");
-                Simulation = GameSimulation.CreateNew(Provinces, seed);
+                var economy = EconomyLoader.Load(File.ReadAllText(Path.Combine(folder, "economy.json")));
+                Simulation = GameSimulation.CreateNew(Provinces, economy, seed);
             }
             catch (DataValidationException e)
             {
@@ -37,7 +38,7 @@ namespace Census.Game
             }
             catch (IOException e)
             {
-                Debug.LogError($"Cannot read {path}: {e.Message}");
+                Debug.LogError($"Cannot read the game data in {folder}: {e.Message}");
             }
         }
     }

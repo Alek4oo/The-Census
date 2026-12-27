@@ -23,21 +23,67 @@ namespace Census.Core.Simulation
             hash = Add(hash, unchecked((long)world.Random.State));
             hash = Add(hash, world.Events.Count);
 
+            foreach (var good in world.Market.Goods)
+            {
+                hash = Add(hash, good.Price);
+                hash = Add(hash, good.Supply);
+                hash = Add(hash, good.Need);
+                hash = Add(hash, good.Demand);
+                hash = Add(hash, good.ConstructionDemand);
+            }
+
             foreach (var country in world.Countries)
             {
                 hash = Add(hash, country.Id);
                 hash = Add(hash, country.Treasury);
+                hash = AddBudget(hash, country.LastBudget);
             }
 
             foreach (var province in world.Provinces)
             {
                 hash = Add(hash, province.ProvinceId);
                 hash = Add(hash, province.OwnerId);
-                hash = Add(hash, province.Population);
                 hash = Add(hash, (int)province.TaxLevel);
+                hash = Add(hash, province.Station.Level);
+                hash = Add(hash, province.Station.UpgradeDoneDay ?? -1); // no day is negative
+                hash = Add(hash, province.Station.LastOutput);
+                hash = Add(hash, province.HarvestPerMille);
+
+                foreach (var group in province.Groups)
+                {
+                    hash = Add(hash, group.Size);
+                    hash = Add(hash, group.FoodSum);
+                    hash = Add(hash, group.ComfortSum);
+                }
             }
 
-            return hash;
+            return AddReport(hash, world.Knowledge.LatestEconomy);
+        }
+
+        private static ulong AddBudget(ulong hash, MonthlyBudget budget)
+        {
+            hash = Add(hash, budget.ProductionTax);
+            hash = Add(hash, budget.HeadTax);
+            hash = Add(hash, budget.GoldMines);
+            hash = Add(hash, budget.Salaries);
+            hash = Add(hash, budget.StationUpkeep);
+            return Add(hash, budget.CourtAndArmy);
+        }
+
+        private static ulong AddReport(ulong hash, EconomyReport report)
+        {
+            if (report == null)
+                return Add(hash, 0);
+
+            hash = Add(hash, report.Date.Ticks);
+            foreach (var good in report.Goods)
+            {
+                hash = Add(hash, good.Output);
+                hash = Add(hash, good.Need);
+                hash = Add(hash, good.Price);
+                hash = Add(hash, good.PreviousPrice);
+            }
+            return AddBudget(hash, report.Budget);
         }
 
         /// <summary>Mixes the 8 bytes of one number into the hash, one byte at a time.</summary>

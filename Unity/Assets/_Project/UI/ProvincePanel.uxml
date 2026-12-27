@@ -7,5 +7,18 @@
         </ui:VisualElement>
         <ui:Label name="capital" text="Capital" class="province-panel__capital" />
         <ui:Label name="resource" text="Resource: Grain" class="province-panel__row" />
+        <ui:Label name="prices" text="Local prices: no reports yet" class="province-panel__row province-panel__prices" />
+        <!-- Only for the player's own provinces. -->
+        <ui:VisualElement name="orders" class="province-panel__orders">
+            <ui:Label name="tax-label" text="Tax" class="province-panel__row" />
+            <ui:VisualElement class="province-panel__buttons">
+                <ui:Button name="tax-low" text="Low" focusable="false" class="province-panel__button" />
+                <ui:Button name="tax-normal" text="Normal" focusable="false" class="province-panel__button" />
+                <ui:Button name="tax-high" text="High" focusable="false" class="province-panel__button" />
+            </ui:VisualElement>
+            <ui:Label name="station" text="Station level: 1 / 5" class="province-panel__row" />
+            <ui:Button name="upgrade" text="Upgrade station" focusable="false" class="province-panel__button province-panel__upgrade" />
+            <ui:Label name="error" text="" class="province-panel__error" />
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

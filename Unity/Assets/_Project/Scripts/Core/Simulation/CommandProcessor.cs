@@ -18,6 +18,9 @@ namespace Census.Core.Simulation
         /// </summary>
         public IReadOnlyList<CommandRecord> History { get; }
 
+        /// <summary>Raised after a command has changed the world, so the UI can refresh even while paused.</summary>
+        public event Action CommandExecuted;
+
         public CommandProcessor(World world)
         {
             _world = world ?? throw new ArgumentNullException(nameof(world));
@@ -36,6 +39,7 @@ namespace Census.Core.Simulation
 
             command.Execute(_world);
             _history.Add(new CommandRecord(_world.Clock.DayNumber, command));
+            CommandExecuted?.Invoke();
             return result;
         }
     }

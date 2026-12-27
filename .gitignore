@@ -70,3 +70,11 @@ Desktop.ini
 !/tools/headless/*.csproj
 /tools/headless/bin/
 /tools/headless/obj/
+
+# CI project
+!/ci/*.csproj
+/ci/bin/
+/ci/obj/
+
+# Output of the balance tools
+/tools/balance/out/

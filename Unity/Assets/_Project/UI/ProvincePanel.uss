@@ -57,3 +57,59 @@
     padding: 0;
     margin: 0;
 }
+
+/* The text has one line for each good. */
+.province-panel__prices {
+    margin-top: 8px;
+    white-space: pre;
+}
+
+.province-panel__orders {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top-width: 1px;
+    border-color: rgba(140, 116, 70, 0.6);
+}
+
+.province-panel__buttons {
+    flex-direction: row;
+    margin: 6px -3px 12px -3px;
+}
+
+.province-panel__button {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 32px;
+    margin: 0 3px 0 3px;
+    padding: 0;
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: rgb(240, 228, 200);
+    background-color: rgba(255, 255, 255, 0.08);
+    border-width: 0;
+    border-radius: 4px;
+}
+
+.province-panel__button:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+.province-panel__button--active,
+.province-panel__button--active:hover {
+    color: rgb(24, 22, 20);
+    background-color: rgb(214, 176, 84);
+}
+
+.province-panel__upgrade {
+    flex-grow: 0;
+    flex-basis: auto;
+    margin: 6px 0 0 0;
+}
+
+.province-panel__error {
+    font-size: 14px;
+    color: rgb(236, 132, 112);
+    white-space: normal;
+    padding: 0;
+    margin: 8px 0 0 0;
+}

@@ -12,9 +12,9 @@ namespace Census.Core.Tests
           ""version"": 1,
           ""provinces"": [
             { ""id"": 1, ""key"": ""constantinople"", ""name"": ""Constantinople"", ""color"": ""#BF5656"",
-              ""resource"": ""Fish"", ""isCapital"": true, ""neighbors"": [2] },
+              ""resource"": ""Fish"", ""population"": 40000, ""stationLevel"": 3, ""isCapital"": true, ""neighbors"": [2] },
             { ""id"": 2, ""key"": ""edirne"", ""name"": ""Edirne"", ""color"": ""#3D72F2"",
-              ""resource"": ""Grain"", ""isCapital"": false, ""neighbors"": [1] }
+              ""resource"": ""Grain"", ""population"": 16000, ""stationLevel"": 2, ""isCapital"": false, ""neighbors"": [1] }
           ]
         }";
 
@@ -34,6 +34,8 @@ namespace Census.Core.Tests
             Assert.That(edirne.ColorKey, Is.EqualTo(0x3D72F2));
             Assert.That(edirne.Resource, Is.EqualTo(ResourceType.Grain));
             Assert.That(edirne.NeighborIds, Is.EqualTo(new[] { 1 }));
+            Assert.That(edirne.StartPopulation, Is.EqualTo(16000));
+            Assert.That(edirne.StartStationLevel, Is.EqualTo(2));
         }
 
         [Test]
@@ -111,6 +113,17 @@ namespace Census.Core.Tests
         {
             var ex = LoadInvalid(ValidJson.Replace(@"""isCapital"": true", @"""isCapital"": false"));
             Assert.That(ex.Errors.Any(e => e.Contains("exactly one capital")), Is.True, ex.Message);
+        }
+
+        [TestCase(@"""population"": 16000, ", "", "population is missing")]
+        [TestCase(@"""population"": 16000", @"""population"": 0", "Population must be positive")]
+        [TestCase(@"""stationLevel"": 2, ", "", "stationLevel is missing")]
+        [TestCase(@"""stationLevel"": 2", @"""stationLevel"": 6", "Station level must be from 1 to 5")]
+        public void Load_BadStartValue_Throws(string valid, string broken, string expectedError)
+        {
+            var ex = LoadInvalid(ValidJson.Replace(valid, broken));
+            // A province that cannot be read also gives errors in its neighbours.
+            Assert.That(ex.Errors.Any(e => e.Contains(expectedError)), Is.True, ex.Message);
         }
 
         [Test]
