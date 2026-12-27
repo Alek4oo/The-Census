@@ -89,7 +89,7 @@ namespace Census.Editor
             serializedCamera.FindProperty("mapView").objectReferenceValue = mapView;
             serializedCamera.ApplyModifiedPropertiesWithoutUndo();
 
-            SetupProvincePanel(mapView);
+            SetupProvincePanel(mapView, bootstrap);
             SetupTopBar(bootstrap, driver);
             SetupResourcesPanel(bootstrap);
 
@@ -98,7 +98,7 @@ namespace Census.Editor
             Debug.Log($"Map scene ready: {sprite.texture.width}x{sprite.texture.height} px map in {ScenePath}");
         }
 
-        private static void SetupProvincePanel(MapView mapView)
+        private static void SetupProvincePanel(MapView mapView, GameBootstrap bootstrap)
         {
             var tree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(ProvincePanelPath);
             if (tree == null)
@@ -119,6 +119,7 @@ namespace Census.Editor
                 controller = ui.AddComponent<ProvincePanelController>();
             var serialized = new SerializedObject(controller);
             serialized.FindProperty("mapView").objectReferenceValue = mapView;
+            serialized.FindProperty("bootstrap").objectReferenceValue = bootstrap;
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 

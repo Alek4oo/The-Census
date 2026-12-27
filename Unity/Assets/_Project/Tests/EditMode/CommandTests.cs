@@ -60,6 +60,19 @@ namespace Census.Core.Tests
             Assert.That(_commands.History[0].Command, Is.SameAs(command));
         }
 
+        [Test]
+        public void CommandExecuted_IsRaisedOnlyForAcceptedCommands()
+        {
+            var raised = 0;
+            _commands.CommandExecuted += () => raised++;
+
+            _commands.Submit(new SetTaxLevelCommand(Ottomans, 2, TaxLevel.High)); // refused
+            Assert.That(raised, Is.EqualTo(0));
+
+            _commands.Submit(new SetTaxLevelCommand(Ottomans, 1, TaxLevel.High));
+            Assert.That(raised, Is.EqualTo(1));
+        }
+
         [TestCase(Ottomans, 2, TaxLevel.High, "Kiev belongs to another country")]
         [TestCase(Ottomans, 99, TaxLevel.High, "no province with id 99")]
         [TestCase(Ottomans, 1, (TaxLevel)99, "Unknown tax level")]

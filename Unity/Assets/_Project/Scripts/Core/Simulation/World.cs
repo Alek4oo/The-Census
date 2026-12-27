@@ -64,7 +64,7 @@ namespace Census.Core.Simulation
 
             if (!_countriesById.TryGetValue(WorldFactory.OttomanEmpireId, out var player))
                 throw new ArgumentException("The country of the player is missing.", nameof(countries));
-            Knowledge = new KnowledgeBase(player);
+            Knowledge = new KnowledgeBase(this, player);
 
             var provinceList = provinces.OrderBy(p => p.ProvinceId).ToArray();
             foreach (var state in provinceList)

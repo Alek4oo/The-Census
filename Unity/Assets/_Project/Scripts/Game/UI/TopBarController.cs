@@ -65,6 +65,7 @@ namespace Census.Game.UI
             _time = driver.GameTime;
 
             _simulation.DayAdvanced += ShowDay;
+            _simulation.Commands.CommandExecuted += ShowTreasury;
             _time.Changed += ShowSpeed;
             _pause.clicked += _time.TogglePause;
             _speed1.clicked += SetSlow;
@@ -82,6 +83,7 @@ namespace Census.Game.UI
                 return; // OnEnable stopped before subscribing
 
             _simulation.DayAdvanced -= ShowDay;
+            _simulation.Commands.CommandExecuted -= ShowTreasury;
             _time.Changed -= ShowSpeed;
             _pause.clicked -= _time.TogglePause;
             _speed1.clicked -= SetSlow;
@@ -101,6 +103,11 @@ namespace Census.Game.UI
         {
             // InvariantCulture: English month names on every computer.
             _date.text = date.ToString("d MMMM yyyy", CultureInfo.InvariantCulture);
+            ShowTreasury();
+        }
+
+        private void ShowTreasury()
+        {
             var treasury = _simulation.World.Knowledge.Treasury;
             _treasury.text = "Treasury: " + treasury.ToString("N0", CultureInfo.InvariantCulture);
         }
