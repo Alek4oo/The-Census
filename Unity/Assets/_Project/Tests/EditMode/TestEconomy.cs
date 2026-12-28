@@ -37,7 +37,8 @@ namespace Census.Core.Tests
         /// <summary>A province state with this many people, divided into the usual social groups.</summary>
         public static ProvinceState Province(int provinceId, int ownerId, int population, int stationLevel = 1)
         {
-            return new ProvinceState(provinceId, ownerId, PopGroup.Split(population, Create()), stationLevel);
+            return new ProvinceState(provinceId, ownerId, PopGroup.Split(population, Create()), stationLevel,
+                TestGovernors.Honest());
         }
     }
 }

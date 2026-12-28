@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Census.Core.Model;
 
@@ -11,6 +12,10 @@ namespace Census.Core.Simulation
         public const int OttomanEmpireId = 1;
 
         private const long StartTreasury = 1000;
+
+        // The capital is under the eyes of the sultan, so its governor is the same in every game.
+        private const int CapitalHonesty = Governor.MaxTrait;
+        private const int CapitalLoyalty = 80;
 
         private static readonly DateTime StartDate = new DateTime(1768, 1, 1);
 
@@ -25,11 +30,54 @@ namespace Census.Core.Simulation
                 throw new ArgumentNullException(nameof(governors));
 
             var countries = new[] { new Country(OttomanEmpireId, "Ottoman Empire", StartTreasury) };
-            var provinces = map.All.Select(p => new ProvinceState(p.Id, OttomanEmpireId,
-                PopGroup.Split(p.StartPopulation, economy), p.StartStationLevel));
+            var random = new DeterministicRandom(seed);
+            var provinces = CreateProvinces(map, economy, governors, random);
 
-            return new World(map, economy, governors, new SimClock(StartDate), new DeterministicRandom(seed),
-                countries, provinces);
+            return new World(map, economy, governors, new SimClock(StartDate), random, countries, provinces);
+        }
+
+        /// <summary>
+        /// Decides the truth that the player will have to find: how many people there really are and what the
+        /// governors are like. The random numbers are always taken in the same order, province by province.
+        /// </summary>
+        private static List<ProvinceState> CreateProvinces(ProvinceRegistry map, EconomyConfig economy,
+            GovernorConfig governors, DeterministicRandom random)
+        {
+            if (governors.Names.Count < map.Count)
+                throw new ArgumentException($"There are not enough names for {map.Count} governors.",
+                    nameof(governors));
+
+            var freeNames = Enumerable.Range(0, governors.Names.Count).ToList();
+            var provinces = new List<ProvinceState>();
+            foreach (var province in map.All.OrderBy(p => p.Id))
+            {
+                var population = RandomPopulation(province, governors, random);
+                var honesty = random.NextInt(0, Governor.MaxTrait + 1);
+                var loyalty = random.NextInt(governors.StartLoyaltyMin, governors.StartLoyaltyMax + 1);
+                var free = random.NextInt(0, freeNames.Count);
+                var name = freeNames[free];
+                freeNames.RemoveAt(free);
+
+                // Only after its numbers are taken, so that the capital does not shift those of the others.
+                if (province.IsCapital)
+                {
+                    honesty = CapitalHonesty;
+                    loyalty = CapitalLoyalty;
+                }
+
+                provinces.Add(new ProvinceState(province.Id, OttomanEmpireId, PopGroup.Split(population, economy),
+                    province.StartStationLevel, new Governor(name, honesty, loyalty, StartDate)));
+            }
+            return provinces;
+        }
+
+        /// <summary>The number from provinces.json, a little up or down.</summary>
+        private static int RandomPopulation(Province province, GovernorConfig governors, DeterministicRandom random)
+        {
+            var spread = governors.StartPopulationSpreadPerMille;
+            var perMille = random.NextInt(1000 - spread, 1000 + spread + 1);
+            // long, because population * 1000 may not fit in an int.
+            return (int)((long)province.StartPopulation * perMille / 1000);
         }
     }
 }

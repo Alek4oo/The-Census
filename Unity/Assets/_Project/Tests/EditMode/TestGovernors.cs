@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using Census.Core.Data;
 using Census.Core.Simulation;
 
@@ -27,6 +29,16 @@ namespace Census.Core.Tests
           ""startPopulationSpreadPerMille"": 0
         }";
 
+        /// <summary>A governor who hides nothing.</summary>
+        public static Governor Honest() => new Governor(0, 100, 80, new DateTime(1768, 1, 1));
+
         public static GovernorConfig Create() => GovernorLoader.Load(Json, MaxProvinces);
+
+        /// <summary>The same rules, with enough names for a bigger map.</summary>
+        public static GovernorConfig CreateFor(int provinceCount)
+        {
+            var moreNames = Enumerable.Range(1, provinceCount).Select(i => $"\"Governor {i}\", ");
+            return GovernorLoader.Load(Json.Replace("[", "[" + string.Concat(moreNames)), provinceCount);
+        }
     }
 }

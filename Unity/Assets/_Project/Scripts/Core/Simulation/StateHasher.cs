@@ -48,6 +48,7 @@ namespace Census.Core.Simulation
                 hash = Add(hash, province.Station.UpgradeDoneDay ?? -1); // no day is negative
                 hash = Add(hash, province.Station.LastOutput);
                 hash = Add(hash, province.HarvestPerMille);
+                hash = AddGovernor(hash, province.Governor);
 
                 foreach (var group in province.Groups)
                 {
@@ -58,6 +59,17 @@ namespace Census.Core.Simulation
             }
 
             return AddReport(hash, world.Knowledge.LatestEconomy);
+        }
+
+        private static ulong AddGovernor(ulong hash, Governor governor)
+        {
+            hash = Add(hash, governor.NameIndex);
+            hash = Add(hash, governor.Honesty);
+            hash = Add(hash, governor.Loyalty);
+            hash = Add(hash, governor.AppointedOn.Ticks);
+            hash = Add(hash, governor.HiddenPopulationPerMille);
+            hash = Add(hash, governor.HiddenOutputPerMille);
+            return Add(hash, governor.StolenGold);
         }
 
         private static ulong AddBudget(ulong hash, MonthlyBudget budget)

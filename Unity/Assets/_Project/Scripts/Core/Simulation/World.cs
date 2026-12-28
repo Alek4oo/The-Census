@@ -84,6 +84,9 @@ namespace Census.Core.Simulation
                 if (!_countriesById.ContainsKey(state.OwnerId))
                     throw new ArgumentException(
                         $"Province {state.ProvinceId} belongs to unknown country {state.OwnerId}.", nameof(provinces));
+                if (state.Governor.NameIndex >= governors.Names.Count)
+                    throw new ArgumentException(
+                        $"The governor of province {state.ProvinceId} has an unknown name.", nameof(provinces));
                 _provincesById.Add(state.ProvinceId, state);
             }
 

@@ -158,7 +158,7 @@ namespace Census.Core.Tests
         [Test]
         public void RealData_FirstMonth_HasJustEnoughFood()
         {
-            var simulation = RealGame.Create(42);
+            var simulation = RealGame.CreateWithUsualPopulation(42);
 
             while (simulation.World.Clock.Date.Month == 1)
                 simulation.AdvanceDay();

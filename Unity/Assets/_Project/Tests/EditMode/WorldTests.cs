@@ -104,6 +104,17 @@ namespace Census.Core.Tests
         }
 
         [Test]
+        public void Constructor_GovernorWithUnknownName_Throws()
+        {
+            var province = TestEconomy.Province(1, 1, 10);
+            province.Governor = new Governor(TestGovernors.MaxProvinces, 100, 80, new DateTime(1768, 1, 1));
+
+            var e = Assert.Throws<ArgumentException>(() => Create(OneCountry(), province));
+
+            Assert.That(e.Message, Does.Contain("unknown name"));
+        }
+
+        [Test]
         public void Constructor_DuplicateCountry_Throws()
         {
             var countries = new[] { new Country(1, "A", 0), new Country(1, "B", 0) };

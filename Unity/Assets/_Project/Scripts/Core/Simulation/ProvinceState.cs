@@ -38,9 +38,12 @@ namespace Census.Core.Simulation
 
         public TaxLevel TaxLevel { get; internal set; }
 
+        /// <summary>Who rules the province. Never null.</summary>
+        public Governor Governor { get; internal set; }
+
         /// <summary>Throws ArgumentException if there is not exactly one group for each social class.</summary>
         public ProvinceState(int provinceId, int ownerId, IEnumerable<PopGroup> groups, int stationLevel,
-            TaxLevel taxLevel = TaxLevel.Normal)
+            Governor governor, TaxLevel taxLevel = TaxLevel.Normal)
         {
             if (groups == null)
                 throw new ArgumentNullException(nameof(groups));
@@ -51,6 +54,7 @@ namespace Census.Core.Simulation
                 throw new ArgumentException($"Province {provinceId} must have one group for each social class.",
                     nameof(groups));
 
+            Governor = governor ?? throw new ArgumentNullException(nameof(governor));
             ProvinceId = provinceId;
             OwnerId = ownerId;
             Groups = Array.AsReadOnly(ordered);

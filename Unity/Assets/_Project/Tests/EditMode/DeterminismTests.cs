@@ -114,11 +114,26 @@ namespace Census.Core.Tests
             yield return Change("StationOutput", w => w.Provinces[1].Station.LastOutput++);
             yield return Change("Harvest", w => w.Provinces[1].HarvestPerMille++);
             yield return Change("TaxLevel", w => w.Provinces[1].TaxLevel = TaxLevel.Low);
+            yield return ChangeGovernor("Name",
+                g => new Governor(5 - g.NameIndex, g.Honesty, g.Loyalty, g.AppointedOn));
+            yield return ChangeGovernor("Honesty",
+                g => new Governor(g.NameIndex, 100 - g.Honesty, g.Loyalty, g.AppointedOn));
+            yield return ChangeGovernor("Date",
+                g => new Governor(g.NameIndex, g.Honesty, g.Loyalty, g.AppointedOn.AddDays(1)));
+            yield return Change("Loyalty", w => w.Provinces[1].Governor.Loyalty--);
+            yield return Change("HiddenPopulation", w => w.Provinces[1].Governor.HiddenPopulationPerMille++);
+            yield return Change("HiddenOutput", w => w.Provinces[1].Governor.HiddenOutputPerMille++);
+            yield return Change("StolenGold", w => w.Provinces[1].Governor.StolenGold++);
         }
 
         private static TestCaseData ChangeBudget(string line, MonthlyBudget budget)
         {
             return Change("Budget" + line, w => w.Countries[0].LastBudget = budget);
+        }
+
+        private static TestCaseData ChangeGovernor(string name, Func<Governor, Governor> change)
+        {
+            return Change("Governor" + name, w => w.Provinces[1].Governor = change(w.Provinces[1].Governor));
         }
 
         private static TestCaseData Change(string name, Action<World> change)
