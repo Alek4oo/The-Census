@@ -15,7 +15,7 @@ namespace Census.Core.Tests
             {
                 new Province(1, "a", "A", 0x000001, resource, true, new int[0], 10000, 2)
             });
-            var world = WorldFactory.CreateNew(map, TestEconomy.Create(), 42);
+            var world = WorldFactory.CreateNew(map, TestEconomy.Create(), TestGovernors.Create(), 42);
             world.Provinces[0].Station.LastOutput = 100000;
             world.Provinces[0].TaxLevel = taxLevel;
             return world;
@@ -100,7 +100,8 @@ namespace Census.Core.Tests
                 new Province(2, "b", "B", 0x000002, ResourceType.Wood, false, new[] { 1 }, 10000, 1)
             });
 
-            Assert.That(Tick(WorldFactory.CreateNew(map, TestEconomy.Create(), 42)).HeadTax, Is.EqualTo(23));
+            var world = WorldFactory.CreateNew(map, TestEconomy.Create(), TestGovernors.Create(), 42);
+            Assert.That(Tick(world).HeadTax, Is.EqualTo(23));
         }
 
         [Test]
@@ -111,7 +112,8 @@ namespace Census.Core.Tests
                 new Province(1, "a", "A", 0x000001, ResourceType.Grain, true, new[] { 2 }),
                 new Province(2, "b", "B", 0x000002, ResourceType.Wood, false, new[] { 1 })
             });
-            var world = new World(map, TestEconomy.Create(), new SimClock(new DateTime(1768, 1, 1)),
+            var world = new World(map, TestEconomy.Create(), TestGovernors.Create(),
+                new SimClock(new DateTime(1768, 1, 1)),
                 new DeterministicRandom(1), new[] { new Country(1, "a", 0), new Country(2, "b", 0) },
                 new[] { TestEconomy.Province(1, 1, 10000), TestEconomy.Province(2, 2, 20000) });
             Tick(world);

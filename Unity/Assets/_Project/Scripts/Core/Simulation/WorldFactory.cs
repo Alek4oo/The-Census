@@ -14,18 +14,21 @@ namespace Census.Core.Simulation
 
         private static readonly DateTime StartDate = new DateTime(1768, 1, 1);
 
-        public static World CreateNew(ProvinceRegistry map, EconomyConfig economy, ulong seed)
+        public static World CreateNew(ProvinceRegistry map, EconomyConfig economy, GovernorConfig governors,
+            ulong seed)
         {
             if (map == null)
                 throw new ArgumentNullException(nameof(map));
             if (economy == null)
                 throw new ArgumentNullException(nameof(economy));
+            if (governors == null)
+                throw new ArgumentNullException(nameof(governors));
 
             var countries = new[] { new Country(OttomanEmpireId, "Ottoman Empire", StartTreasury) };
             var provinces = map.All.Select(p => new ProvinceState(p.Id, OttomanEmpireId,
                 PopGroup.Split(p.StartPopulation, economy), p.StartStationLevel));
 
-            return new World(map, economy, new SimClock(StartDate), new DeterministicRandom(seed),
+            return new World(map, economy, governors, new SimClock(StartDate), new DeterministicRandom(seed),
                 countries, provinces);
         }
     }

@@ -23,7 +23,8 @@ namespace Census.Core.Tests
                 new Province(2, "b", "B", 0x000002, ResourceType.Wood, false, new[] { 1, 3 }),
                 new Province(3, "c", "C", 0x000003, ResourceType.Wood, false, new[] { 2 })
             });
-            _world = new World(map, TestEconomy.Create(), new SimClock(new DateTime(1768, 1, 1)),
+            _world = new World(map, TestEconomy.Create(), TestGovernors.Create(),
+                new SimClock(new DateTime(1768, 1, 1)),
                 new DeterministicRandom(1),
                 new[] { new Country(Ottomans, "Ottoman Empire", 1000), new Country(Russia, "Russia", 1000) },
                 new[]

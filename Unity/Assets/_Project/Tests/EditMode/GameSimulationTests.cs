@@ -50,7 +50,8 @@ namespace Census.Core.Tests
 
         private static GameSimulation Create(params ISimulationSystem[] systems)
         {
-            return new GameSimulation(WorldFactory.CreateNew(SmallMap(), TestEconomy.Create(), 42), systems);
+            return new GameSimulation(
+                WorldFactory.CreateNew(SmallMap(), TestEconomy.Create(), TestGovernors.Create(), 42), systems);
         }
 
         private static void Advance(GameSimulation simulation, int days)
@@ -125,7 +126,7 @@ namespace Census.Core.Tests
         public void CreateNew_TooLittleFood_PopulationShrinksButOnlyAtNewYear()
         {
             // One small farm cannot feed the 20000 people of the two provinces.
-            var simulation = GameSimulation.CreateNew(SmallMap(), TestEconomy.Create(), 42);
+            var simulation = GameSimulation.CreateNew(SmallMap(), TestEconomy.Create(), TestGovernors.Create(), 42);
 
             Advance(simulation, 365);
             Assert.That(simulation.World.Provinces.Select(p => p.Population), Is.All.EqualTo(10000));

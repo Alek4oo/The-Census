@@ -7,8 +7,9 @@ using UnityEngine;
 namespace Census.Game
 {
     /// <summary>
-    /// The one place that knows where the game data lives. Loads provinces.json and economy.json
-    /// at start, creates a new game from them and hands both to the rest of the game (map, panels, SimulationDriver).
+    /// The one place that knows where the game data lives. Loads provinces.json, economy.json
+    /// and governors.json at start, creates a new game from them and hands the map and the game to the rest
+    /// (map, panels, SimulationDriver).
     /// Runs before other scripts so they can use Provinces and Simulation in their own Awake/Start.
     /// </summary>
     [DefaultExecutionOrder(-100)]
@@ -30,7 +31,9 @@ namespace Census.Game
                 Provinces = ProvinceLoader.Load(File.ReadAllText(Path.Combine(folder, "provinces.json")));
                 Debug.Log($"Loaded {Provinces.Count} provinces");
                 var economy = EconomyLoader.Load(File.ReadAllText(Path.Combine(folder, "economy.json")));
-                Simulation = GameSimulation.CreateNew(Provinces, economy, seed);
+                var governors = GovernorLoader.Load(File.ReadAllText(Path.Combine(folder, "governors.json")),
+                    Provinces.Count);
+                Simulation = GameSimulation.CreateNew(Provinces, economy, governors, seed);
             }
             catch (DataValidationException e)
             {

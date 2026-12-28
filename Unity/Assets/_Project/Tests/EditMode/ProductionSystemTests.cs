@@ -15,7 +15,7 @@ namespace Census.Core.Tests
             {
                 new Province(1, "a", "A", 0x000001, resource, true, new int[0], population, stationLevel)
             });
-            return WorldFactory.CreateNew(map, TestEconomy.Create(), 42);
+            return WorldFactory.CreateNew(map, TestEconomy.Create(), TestGovernors.Create(), 42);
         }
 
         /// <summary>The output of one month, in 1/1000 of a unit.</summary>

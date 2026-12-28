@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "names": [
+    "Abdullah Pasha", "Abdurrahman Pasha", "Ahmed Pasha", "Bekir Pasha", "Celal Pasha",
+    "Davud Pasha", "Dervish Pasha", "Emin Pasha", "Esad Pasha", "Ferhad Pasha",
+    "Halil Pasha", "Hamdi Pasha", "Hasan Pasha", "Haydar Pasha", "Hurshid Pasha",
+    "Huseyin Pasha", "Ibrahim Pasha", "Ismail Pasha", "Kasim Pasha", "Kerim Pasha",
+    "Mahmud Pasha", "Mehmed Pasha", "Murad Pasha", "Mustafa Pasha", "Necib Pasha",
+    "Numan Pasha", "Osman Pasha", "Ragib Pasha", "Receb Pasha", "Rustem Pasha",
+    "Sadik Pasha", "Salih Pasha", "Selim Pasha", "Suleiman Pasha", "Tahir Pasha",
+    "Veli Pasha", "Yahya Pasha", "Yakub Pasha", "Yusuf Pasha", "Zeki Pasha"
+  ],
+  "startLoyalty": { "min": 30, "max": 90 },
+  "honestFrom": 80,
+  "disloyalBelow": 50,
+  "hiddenPerMillePerGreed": 3,
+  "maxHiddenPerMille": 400,
+  "populationStepPerMille": 10,
+  "outputStepPerMille": 50,
+  "courierDaysPerBorder": 10,
+  "startPopulationSpreadPerMille": 100
+}

@@ -14,7 +14,8 @@ namespace Census.Core.Tests
         {
             var provinces = Enumerable.Range(1, ProvinceCount).Select(id =>
                 new Province(id, "p" + id, "P" + id, id, ResourceType.Grain, id == 1, new int[0]));
-            return WorldFactory.CreateNew(new ProvinceRegistry(provinces), TestEconomy.Create(), seed);
+            return WorldFactory.CreateNew(new ProvinceRegistry(provinces), TestEconomy.Create(),
+                TestGovernors.Create(), seed);
         }
 
         /// <summary>The harvest of every province for this many years, one row per year.</summary>

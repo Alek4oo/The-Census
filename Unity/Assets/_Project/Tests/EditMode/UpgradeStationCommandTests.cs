@@ -16,7 +16,7 @@ namespace Census.Core.Tests
             {
                 new Province(1, "a", "A", 0x000001, ResourceType.Grain, true, new[] { 2 }, 20000, 2),
                 new Province(2, "b", "B", 0x000002, ResourceType.Wood, false, new[] { 1 }, 10000, 5)
-            }), TestEconomy.Create(), 42);
+            }), TestEconomy.Create(), TestGovernors.Create(), 42);
             simulation.World.Countries[0].Treasury = treasury;
             return simulation;
         }

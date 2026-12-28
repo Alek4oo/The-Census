@@ -17,7 +17,7 @@ namespace Census.Core.Tests
             {
                 new Province(1, "a", "A", 0x000001, ResourceType.Grain, true, new int[0], 10000, 1)
             });
-            var world = WorldFactory.CreateNew(map, TestEconomy.Create(), seed);
+            var world = WorldFactory.CreateNew(map, TestEconomy.Create(), TestGovernors.Create(), seed);
             foreach (var group in world.Provinces[0].Groups)
             {
                 group.FoodSum = food * 12;

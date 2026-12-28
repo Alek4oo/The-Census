@@ -22,7 +22,8 @@ namespace Census.Core.Tests
 
         private static World Create(IEnumerable<Country> countries, params ProvinceState[] provinces)
         {
-            return new World(SmallMap(), TestEconomy.Create(), new SimClock(new DateTime(1768, 1, 1)),
+            return new World(SmallMap(), TestEconomy.Create(), TestGovernors.Create(),
+                new SimClock(new DateTime(1768, 1, 1)),
                 new DeterministicRandom(1), countries, provinces);
         }
 
@@ -31,7 +32,7 @@ namespace Census.Core.Tests
         [Test]
         public void CreateNew_HasOneOttomanStatePerProvince()
         {
-            var world = WorldFactory.CreateNew(SmallMap(), TestEconomy.Create(), 42);
+            var world = WorldFactory.CreateNew(SmallMap(), TestEconomy.Create(), TestGovernors.Create(), 42);
 
             Assert.That(world.Clock.Date, Is.EqualTo(new DateTime(1768, 1, 1)));
             Assert.That(world.Countries.Single().Name, Is.EqualTo("Ottoman Empire"));

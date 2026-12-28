@@ -6,7 +6,7 @@ using Census.Core.Model;
 namespace Census.Core.Simulation
 {
     /// <summary>
-    /// The whole state of one game at one moment: the map, the rules of the economy, the date, the random generator,
+    /// The whole state of one game at one moment: the map, the rules, the date, the random generator,
     /// the waiting events, the market, the countries and the provinces. The Unity layer can read it, but only Core
     /// can change it (the setters are internal).
     /// </summary>
@@ -20,6 +20,9 @@ namespace Census.Core.Simulation
 
         /// <summary>The balance numbers of the economy.</summary>
         public EconomyConfig Economy { get; }
+
+        /// <summary>The rules for the governors, e.g. how much a dishonest one hides.</summary>
+        public GovernorConfig Governors { get; }
 
         public SimClock Clock { get; }
 
@@ -44,11 +47,12 @@ namespace Census.Core.Simulation
         public IReadOnlyList<ProvinceState> Provinces { get; }
 
         /// <summary>Throws ArgumentException if the countries and provinces do not fit the map.</summary>
-        public World(ProvinceRegistry map, EconomyConfig economy, SimClock clock, DeterministicRandom random,
-            IEnumerable<Country> countries, IEnumerable<ProvinceState> provinces)
+        public World(ProvinceRegistry map, EconomyConfig economy, GovernorConfig governors, SimClock clock,
+            DeterministicRandom random, IEnumerable<Country> countries, IEnumerable<ProvinceState> provinces)
         {
             Map = map ?? throw new ArgumentNullException(nameof(map));
             Economy = economy ?? throw new ArgumentNullException(nameof(economy));
+            Governors = governors ?? throw new ArgumentNullException(nameof(governors));
             Market = new Market(economy);
             LocalPrices = new LocalPrices(map, economy);
             Clock = clock ?? throw new ArgumentNullException(nameof(clock));
