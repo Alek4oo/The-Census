@@ -41,7 +41,7 @@ namespace Census.Core.Simulation
                 new ProductionSystem(),
                 new MarketSystem(), // sells what was just produced
                 new DeclarationSystem(), // the governors say what they want to be known
-                new BudgetSystem(), // taxes it at the new prices
+                new BudgetSystem(), // collects taxes for what they said, at the new prices
                 new ReportSystem(), // must be the last monthly system
                 new PopulationGrowthSystem(),
                 new HarvestSystem(),

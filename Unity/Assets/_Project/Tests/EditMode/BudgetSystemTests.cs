@@ -23,6 +23,7 @@ namespace Census.Core.Tests
 
         private static MonthlyBudget Tick(World world)
         {
+            new DeclarationSystem().Tick(world); // everybody is honest here
             new BudgetSystem().Tick(world);
             return world.Countries[0].LastBudget;
         }
@@ -81,6 +82,12 @@ namespace Census.Core.Tests
         }
 
         [Test]
+        public void Tick_NobodyHasDeclared_Throws()
+        {
+            Assert.Throws<InvalidOperationException>(() => new BudgetSystem().Tick(OneProvince(ResourceType.Wood)));
+        }
+
+        [Test]
         public void Tick_NotEnoughGold_TreasuryGoesBelowZero()
         {
             var world = OneProvince(ResourceType.Wood);
@@ -123,13 +130,13 @@ namespace Census.Core.Tests
         }
 
         /// <summary>
-        /// The first month of the real game brings a small profit. If you change the balance on purpose,
-        /// change the numbers here too.
+        /// With honest governors the first month of the real game brings a small profit. If you change the balance
+        /// on purpose, change the numbers here too.
         /// </summary>
         [Test]
-        public void RealData_FirstMonth_BringsASmallProfit()
+        public void RealData_FirstMonth_HonestGovernors_BringsASmallProfit()
         {
-            var simulation = RealGame.CreateWithUsualPopulation(42);
+            var simulation = RealGame.CreateHonest(42);
 
             while (simulation.World.Clock.Date.Month == 1)
                 simulation.AdvanceDay();
