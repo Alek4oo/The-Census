@@ -1,10 +1,12 @@
 using System.Linq;
+using Census.Core.Model;
 
 namespace Census.Core.Simulation
 {
     /// <summary>
     /// The last thing that happens every month: each governor of the player sends a report to the capital, and the
-    /// player gets a table of the whole economy. For now the table copies the real numbers of the market.
+    /// player gets a table of the whole economy. The output and the need in it come from the reports that have
+    /// arrived. The prices and the gold are real: everybody sees the market and the player can count the treasury.
     /// </summary>
     public sealed class ReportSystem : ISimulationSystem
     {
@@ -18,15 +20,27 @@ namespace Census.Core.Simulation
             foreach (var province in world.Provinces.Where(p => p.OwnerId == player.Id))
                 Send(world, province);
 
+            var known = world.Knowledge.Reports.ToArray();
             var previous = world.Knowledge.LatestEconomy;
             var goods = world.Market.Goods.Select(g => new GoodReport(g.Good,
-                g.Supply / 1000, // the market counts in 1/1000 of a unit
-                g.Need / 1000,
+                Output(world, known, g.Good) / 1000, // the reports count in 1/1000 of a unit
+                Need(world, known, g.Good) / 1000,
                 g.Price,
                 // Before the first report the price was the usual one.
                 previous?.Goods.Single(p => p.Good == g.Good).Price ?? world.Economy.BasePrice(g.Good)));
 
             world.Knowledge.LatestEconomy = new EconomyReport(world.Clock.Date, goods, player.LastBudget);
+        }
+
+        private static long Output(World world, ProvinceReport[] reports, Good good)
+        {
+            return reports.Where(r => world.Map.GetById(r.ProvinceId).Resource.ToGood() == good)
+                .Sum(r => r.Declaration.Output);
+        }
+
+        private static long Need(World world, ProvinceReport[] reports, Good good)
+        {
+            return reports.Sum(r => NeedFormula.Calculate(world.Economy, r.Declaration.GroupSizes, good));
         }
 
         private static void Send(World world, ProvinceState province)

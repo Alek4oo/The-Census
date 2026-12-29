@@ -5,12 +5,13 @@ using System.Linq;
 namespace Census.Core.Simulation
 {
     /// <summary>
-    /// What the player is told about the economy of one month. It is a copy of the numbers, so it never
-    /// changes, even when the market does. The UI shows this and never the Market itself.
+    /// What the player is told about the economy of one month. It is made of the last reports that have arrived
+    /// from the provinces, so far provinces are in it with older numbers. It never changes, even when the market
+    /// does. The UI shows this and never the Market itself.
     /// </summary>
     public sealed class EconomyReport
     {
-        /// <summary>The day on which the report was written.</summary>
+        /// <summary>The day on which the table was made. The reports in it are older.</summary>
         public DateTime Date { get; }
 
         /// <summary>One line for each good, in the order of the Good enum.</summary>

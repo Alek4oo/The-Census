@@ -42,6 +42,20 @@ namespace Census.Core.Simulation
             return _reports.TryGetValue(provinceId, out var report) ? report : null;
         }
 
+        /// <summary>
+        /// The governor of one of the player's own provinces, without what he hides. Null for a province of
+        /// another country.
+        /// </summary>
+        public GovernorInfo GetGovernor(int provinceId)
+        {
+            if (!_world.TryGetProvince(provinceId, out var province) || province.OwnerId != _player.Id)
+                return null;
+
+            var governor = province.Governor;
+            return new GovernorInfo(_world.Governors.Names[governor.NameIndex], governor.Loyalty,
+                governor.AppointedOn);
+        }
+
         /// <summary>A courier has come. A report that is older than the one already known changes nothing.</summary>
         internal void Receive(ProvinceReport report)
         {

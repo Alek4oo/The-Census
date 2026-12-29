@@ -46,8 +46,7 @@ namespace Census.Core.Simulation
         /// <summary>What the people of one province need.</summary>
         private static long Need(World world, ProvinceState province, Good good)
         {
-            // Size * Need is already in 1/1000 of a unit. long, because the sum may not fit in an int.
-            return province.Groups.Sum(g => (long)g.Size * world.Economy.Class(g.Class).Need(good));
+            return NeedFormula.Calculate(world.Economy, province.Groups.Select(g => g.Size).ToArray(), good);
         }
 
         /// <summary>
