@@ -58,6 +58,47 @@
     margin: 0;
 }
 
+.province-panel__section {
+    margin-top: 10px;
+}
+
+.province-panel__caption {
+    font-size: 14px;
+    color: rgb(170, 164, 150);
+    padding: 0;
+    margin: 0;
+}
+
+.province-panel__loyalty {
+    flex-direction: row;
+    align-items: center;
+    margin: 4px 0 4px 0;
+}
+
+.province-panel__loyalty-bar {
+    flex-grow: 1;
+    margin: 0 0 0 10px;
+}
+
+/* The parts inside ProgressBar have names given by Unity. One colour at any loyalty: it must not look like a
+   warning that the numbers are false. */
+.province-panel__loyalty-bar .unity-progress-bar__background {
+    height: 18px;
+    background-color: rgba(255, 255, 255, 0.08);
+    border-width: 0;
+    border-radius: 4px;
+}
+
+.province-panel__loyalty-bar .unity-progress-bar__progress {
+    background-color: rgb(140, 116, 70);
+    border-radius: 4px;
+}
+
+.province-panel__loyalty-bar .unity-progress-bar__title {
+    font-size: 14px;
+    color: rgb(240, 228, 200);
+}
+
 /* The text has one line for each good. */
 .province-panel__prices {
     margin-top: 8px;
