@@ -7,7 +7,7 @@ namespace Census.Core.Simulation
     /// <summary>
     /// Every month each station produces the resource of its province:
     ///   workers = min(jobs at the station, half of the peasants and craftsmen)
-    ///   output  = workers * output of one worker (food also depends on the harvest)
+    ///   output  = workers * output of one worker * how good the year is
     /// </summary>
     public sealed class ProductionSystem : ISimulationSystem
     {
@@ -21,10 +21,7 @@ namespace Census.Core.Simulation
 
                 // One worker makes OutputPer1000Workers thousandths, so this is already in 1/1000 of a unit.
                 var output = (long)Workers(province, world.Economy) * world.Economy.OutputPer1000Workers(resource);
-                if (resource.ToGood() == Good.Food)
-                    output = output * province.HarvestPerMille / 1000;
-
-                province.Station.LastOutput = output;
+                province.Station.LastOutput = output * province.YieldPerMille / 1000;
             }
         }
 

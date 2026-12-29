@@ -112,7 +112,7 @@ namespace Census.Core.Tests
             yield return Change("StationLevel", w => w.Provinces[1].Station.Level++);
             yield return Change("StationUpgrade", w => w.Provinces[1].Station.UpgradeDoneDay = 0);
             yield return Change("StationOutput", w => w.Provinces[1].Station.LastOutput++);
-            yield return Change("Harvest", w => w.Provinces[1].HarvestPerMille++);
+            yield return Change("Yield", w => w.Provinces[1].YieldPerMille++);
             yield return Change("TaxLevel", w => w.Provinces[1].TaxLevel = TaxLevel.Low);
             yield return ChangeGovernor("Name",
                 g => new Governor(5 - g.NameIndex, g.Honesty, g.Loyalty, g.AppointedOn));

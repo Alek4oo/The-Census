@@ -13,8 +13,8 @@ namespace Census.Core.Simulation
     /// </summary>
     public sealed class ProvinceState
     {
-        /// <summary>HarvestPerMille in a normal year.</summary>
-        public const int NormalHarvest = 1000;
+        /// <summary>YieldPerMille in a normal year.</summary>
+        public const int NormalYield = 1000;
 
         /// <summary>Id of the Model.Province this state belongs to.</summary>
         public int ProvinceId { get; }
@@ -31,10 +31,10 @@ namespace Census.Core.Simulation
         public Station Station { get; }
 
         /// <summary>
-        /// How good the harvest is this year, in 1/1000 of a normal one. Changes the output of grain,
-        /// meat and fish only.
+        /// How much the fields, forests or mines give this year, in 1/1000 of a normal year. HarvestSystem
+        /// decides it.
         /// </summary>
-        public int HarvestPerMille { get; internal set; } = NormalHarvest;
+        public int YieldPerMille { get; internal set; } = NormalYield;
 
         public TaxLevel TaxLevel { get; internal set; }
 

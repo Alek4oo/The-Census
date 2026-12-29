@@ -47,7 +47,7 @@ namespace Census.Core.Simulation
                 hash = Add(hash, province.Station.Level);
                 hash = Add(hash, province.Station.UpgradeDoneDay ?? -1); // no day is negative
                 hash = Add(hash, province.Station.LastOutput);
-                hash = Add(hash, province.HarvestPerMille);
+                hash = Add(hash, province.YieldPerMille);
                 hash = AddGovernor(hash, province.Governor);
 
                 foreach (var group in province.Groups)
