@@ -85,6 +85,34 @@ namespace Census.Core.Tests
             Assert.That(governors.Select(g => g.StolenGold), Is.All.EqualTo(0));
         }
 
+        [Test]
+        public void CreateNew_GovernorsHideAsMuchAsTheirCharacterSays([Range(1, 20)] int seed)
+        {
+            var world = NewWorld(seed);
+
+            foreach (var province in world.Provinces)
+            {
+                var governor = province.Governor;
+                var people = governor.HiddenPopulationPerMille;
+                var where = "province " + province.ProvinceId;
+                Assert.That(people, Is.EqualTo(
+                    LieFormula.HiddenPerMille(governor.Honesty, governor.Loyalty, world.Governors)), where);
+                Assert.That(governor.HiddenOutputPerMille, Is.InRange(people * 80 / 100, people * 120 / 100), where);
+            }
+        }
+
+        [Test]
+        public void CreateNew_TheCapitalHidesNothing_ButOthersDo([Range(1, 20)] int seed)
+        {
+            var world = NewWorld(seed);
+
+            var capital = world.Provinces.Single(p => world.Map.GetById(p.ProvinceId).IsCapital).Governor;
+
+            Assert.That(capital.HiddenPopulationPerMille, Is.EqualTo(0));
+            Assert.That(capital.HiddenOutputPerMille, Is.EqualTo(0));
+            Assert.That(world.Provinces.Count(p => p.Governor.HiddenPopulationPerMille > 0), Is.GreaterThan(10));
+        }
+
         /// <summary>
         /// If the traits followed each other, the loyalty that the player sees would give the lie away.
         /// </summary>

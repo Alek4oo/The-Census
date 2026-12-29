@@ -65,8 +65,14 @@ namespace Census.Core.Simulation
                     loyalty = CapitalLoyalty;
                 }
 
+                // They ruled before the game began, so from the first day each hides as much as he wants.
+                var governor = new Governor(name, honesty, loyalty, StartDate);
+                governor.HiddenPopulationPerMille = LieFormula.HiddenPerMille(honesty, loyalty, governors);
+                governor.HiddenOutputPerMille = LieFormula.HiddenOutputPerMille(
+                    governor.HiddenPopulationPerMille, governors, random);
+
                 provinces.Add(new ProvinceState(province.Id, OttomanEmpireId, PopGroup.Split(population, economy),
-                    province.StartStationLevel, new Governor(name, honesty, loyalty, StartDate)));
+                    province.StartStationLevel, governor));
             }
             return provinces;
         }

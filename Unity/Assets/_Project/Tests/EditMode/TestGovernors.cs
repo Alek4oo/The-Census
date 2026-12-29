@@ -34,6 +34,12 @@ namespace Census.Core.Tests
 
         public static GovernorConfig Create() => GovernorLoader.Load(Json, MaxProvinces);
 
+        /// <summary>The same rules, but governors with honesty below 80 lie, as in the real game.</summary>
+        public static GovernorConfig CreateWithLies()
+        {
+            return GovernorLoader.Load(Json.Replace(@"""honestFrom"": 0", @"""honestFrom"": 80"), MaxProvinces);
+        }
+
         /// <summary>The same rules, with enough names for a bigger map.</summary>
         public static GovernorConfig CreateFor(int provinceCount)
         {
