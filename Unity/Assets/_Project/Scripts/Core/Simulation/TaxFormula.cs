@@ -33,6 +33,12 @@ namespace Census.Core.Simulation
             return new ProvinceTax(production, head, 0);
         }
 
+        /// <summary>What reaches the treasury: the tax for what the governor declared.</summary>
+        public static ProvinceTax Sent(World world, ProvinceState province, Declaration declaration)
+        {
+            return Calculate(world, province, declaration.GroupSizes, declaration.Output);
+        }
+
         /// <summary>In 1/1000 gold, at the normal tax level.</summary>
         private static long HeadTax(IReadOnlyList<int> groupSizes, EconomyConfig economy)
         {

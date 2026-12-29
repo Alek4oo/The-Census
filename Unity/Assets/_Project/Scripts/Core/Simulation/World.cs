@@ -37,6 +37,9 @@ namespace Census.Core.Simulation
         /// <summary>By how much the prices in each province differ from those of the market.</summary>
         public LocalPrices LocalPrices { get; }
 
+        /// <summary>How long the reports from each province travel.</summary>
+        public CourierRoutes CourierRoutes { get; }
+
         /// <summary>What the player knows. The UI reads this and not the real values.</summary>
         public KnowledgeBase Knowledge { get; }
 
@@ -55,6 +58,7 @@ namespace Census.Core.Simulation
             Governors = governors ?? throw new ArgumentNullException(nameof(governors));
             Market = new Market(economy);
             LocalPrices = new LocalPrices(map, economy);
+            CourierRoutes = new CourierRoutes(map, governors);
             Clock = clock ?? throw new ArgumentNullException(nameof(clock));
             Random = random ?? throw new ArgumentNullException(nameof(random));
             if (countries == null)

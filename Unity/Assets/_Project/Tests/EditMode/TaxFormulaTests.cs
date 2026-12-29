@@ -30,8 +30,7 @@ namespace Census.Core.Tests
 
         private static ProvinceTax TaxOfTheDeclaration(World world, ProvinceState province)
         {
-            var declaration = Declaration.Of(province);
-            return TaxFormula.Calculate(world, province, declaration.GroupSizes, declaration.Output);
+            return TaxFormula.Sent(world, province, Declaration.Of(province, province.Station.LastOutput));
         }
 
         private static void PlayOneMonth(World world)

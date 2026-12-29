@@ -17,6 +17,10 @@ namespace Census.Core.Simulation
         /// <summary>How many events are still waiting.</summary>
         public int Count { get; private set; }
 
+        /// <summary>The waiting events with their days, in the order in which they will happen.</summary>
+        internal IEnumerable<(int Day, IScheduledEvent Event)> Waiting =>
+            _byDay.SelectMany(day => day.Value.Select(e => (day.Key, e)));
+
         /// <summary>Internal, so the Unity layer cannot add events; it must use commands.</summary>
         internal void Schedule(int day, IScheduledEvent scheduledEvent)
         {

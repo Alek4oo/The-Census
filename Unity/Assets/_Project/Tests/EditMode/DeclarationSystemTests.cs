@@ -71,7 +71,7 @@ namespace Census.Core.Tests
             var province = Declared(200, 200);
             province.Groups[0].Size = 2000000000;
 
-            Assert.That(Declaration.Of(province).GroupSizes[0], Is.EqualTo(1600000000));
+            Assert.That(Declaration.Of(province, 0).GroupSizes[0], Is.EqualTo(1600000000));
         }
 
         [Test]

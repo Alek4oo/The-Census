@@ -11,7 +11,7 @@ namespace Census.Core.Simulation
         public void Tick(World world)
         {
             foreach (var province in world.Provinces)
-                province.LastDeclaration = Declaration.Of(province);
+                province.LastDeclaration = Declaration.Of(province, province.Station.LastOutput);
         }
     }
 }

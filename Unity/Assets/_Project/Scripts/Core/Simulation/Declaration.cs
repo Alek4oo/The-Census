@@ -33,13 +33,16 @@ namespace Census.Core.Simulation
             Output = output;
         }
 
-        /// <summary>What the governor of this province says now: the truth without the part that he hides.</summary>
-        public static Declaration Of(ProvinceState province)
+        /// <summary>
+        /// What the governor of this province says now, if it has produced this much: the truth without the part
+        /// that he hides.
+        /// </summary>
+        public static Declaration Of(ProvinceState province, long output)
         {
             var governor = province.Governor;
             return new Declaration(
                 province.Groups.Select(g => (int)WithoutHidden(g.Size, governor.HiddenPopulationPerMille)),
-                WithoutHidden(province.Station.LastOutput, governor.HiddenOutputPerMille));
+                WithoutHidden(output, governor.HiddenOutputPerMille));
         }
 
         // long, because size * 1000 may not fit in an int. Dividing last keeps the truth exact when nothing is hidden.

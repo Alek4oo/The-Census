@@ -130,6 +130,55 @@ namespace Census.Core.Tests
             yield return ChangeDeclaration("Missing", null);
         }
 
+        /// <summary>The first report, and the same with one difference each.</summary>
+        private static IEnumerable<TestCaseData> OtherReports()
+        {
+            var day = new DateTime(1768, 2, 1);
+            var truth = new Declaration(new[] { 1, 1, 1, 1 }, 1);
+            yield return OtherReport("Province", new ProvinceReport(3, 0, day, day.AddDays(9), truth, 1));
+            yield return OtherReport("Source", new ProvinceReport(2, (ReportSource)1, day, day.AddDays(9), truth, 1));
+            yield return OtherReport("WrittenOn", new ProvinceReport(2, 0, day.AddDays(1), day.AddDays(9), truth, 1));
+            yield return OtherReport("ArrivesOn", new ProvinceReport(2, 0, day, day.AddDays(8), truth, 1));
+            yield return OtherReport("People",
+                new ProvinceReport(2, 0, day, day.AddDays(9), new Declaration(new[] { 1, 2, 1, 1 }, 1), 1));
+            yield return OtherReport("Output",
+                new ProvinceReport(2, 0, day, day.AddDays(9), new Declaration(new[] { 1, 1, 1, 1 }, 2), 1));
+            yield return OtherReport("TaxSent", new ProvinceReport(2, 0, day, day.AddDays(9), truth, 2));
+        }
+
+        private static TestCaseData OtherReport(string name, ProvinceReport report)
+        {
+            return new TestCaseData(report).SetName("Hash_NoticesInAReport_" + name);
+        }
+
+        /// <summary>Both while the courier is on the way and after he has come.</summary>
+        [TestCaseSource(nameof(OtherReports))]
+        public void Hash_ChangesWhenAReportIsDifferent(ProvinceReport other)
+        {
+            var day = new DateTime(1768, 2, 1);
+            var usual = new ProvinceReport(2, ReportSource.Governor, day, day.AddDays(9),
+                new Declaration(new[] { 1, 1, 1, 1 }, 1), 1);
+
+            Assert.That(HashWith(w => w.Events.Schedule(40, new ReportArrived(other))),
+                Is.Not.EqualTo(HashWith(w => w.Events.Schedule(40, new ReportArrived(usual)))));
+            Assert.That(HashWith(w => w.Knowledge.Receive(other)),
+                Is.Not.EqualTo(HashWith(w => w.Knowledge.Receive(usual))));
+        }
+
+        [Test]
+        public void Hash_NoticesTheDayOfAnEvent()
+        {
+            Assert.That(HashWith(w => w.Events.Schedule(5, new EmptyEvent())),
+                Is.Not.EqualTo(HashWith(w => w.Events.Schedule(6, new EmptyEvent()))));
+        }
+
+        private static ulong HashWith(Action<World> change)
+        {
+            var world = NewGame(42).World;
+            change(world);
+            return StateHasher.Hash(world);
+        }
+
         private static TestCaseData ChangeBudget(string line, MonthlyBudget budget)
         {
             return Change("Budget" + line, w => w.Countries[0].LastBudget = budget);

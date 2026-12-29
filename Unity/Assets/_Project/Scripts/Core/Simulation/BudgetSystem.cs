@@ -42,12 +42,13 @@ namespace Census.Core.Simulation
         /// <summary>Returns what reaches the treasury and gives the rest to the governor.</summary>
         private static ProvinceTax CollectFrom(World world, ProvinceState province)
         {
-            var declaration = province.LastDeclaration ?? throw new InvalidOperationException(
-                $"Province {province.ProvinceId} has declared nothing. DeclarationSystem must run before the budget.");
+            if (province.LastDeclaration == null)
+                throw new InvalidOperationException($"Province {province.ProvinceId} has declared nothing. "
+                    + "DeclarationSystem must run before the budget.");
 
             var paid = TaxFormula.Calculate(world, province,
                 province.Groups.Select(g => g.Size).ToArray(), province.Station.LastOutput);
-            var sent = TaxFormula.Calculate(world, province, declaration.GroupSizes, declaration.Output);
+            var sent = TaxFormula.Sent(world, province, province.LastDeclaration);
 
             province.Governor.StolenGold += paid.Total - sent.Total;
             return sent;

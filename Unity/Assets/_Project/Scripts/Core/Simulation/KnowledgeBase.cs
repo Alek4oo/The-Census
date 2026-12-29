@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Census.Core.Model;
 
@@ -6,13 +7,16 @@ namespace Census.Core.Simulation
 {
     /// <summary>
     /// Everything the player knows about the world. The UI reads only this, never the real values in
-    /// ProvinceState and Market. For now the reports are honest; later the governors will change the numbers
-    /// on their way here, and the UI will not notice.
+    /// ProvinceState and Market. What the governors write may be false, and it is always a little old, because
+    /// couriers need time to reach the capital.
     /// </summary>
     public sealed class KnowledgeBase
     {
         private readonly World _world;
         private readonly Country _player;
+
+        // The newest report that has arrived from each province. Sorted, so that the hash is always the same.
+        private readonly SortedDictionary<int, ProvinceReport> _reports = new SortedDictionary<int, ProvinceReport>();
 
         /// <summary>The last monthly report, or null before the first one, which comes on 1 February 1768.</summary>
         public EconomyReport LatestEconomy { get; internal set; }
@@ -24,6 +28,26 @@ namespace Census.Core.Simulation
         {
             _world = world ?? throw new ArgumentNullException(nameof(world));
             _player = player ?? throw new ArgumentNullException(nameof(player));
+        }
+
+        /// <summary>The newest report from each province, ordered by province id.</summary>
+        internal IEnumerable<ProvinceReport> Reports => _reports.Values;
+
+        /// <summary>
+        /// The newest report that has arrived from a province. Null if there is none, e.g. for a province of
+        /// another country.
+        /// </summary>
+        public ProvinceReport GetReport(int provinceId)
+        {
+            return _reports.TryGetValue(provinceId, out var report) ? report : null;
+        }
+
+        /// <summary>A courier has come. A report that is older than the one already known changes nothing.</summary>
+        internal void Receive(ProvinceReport report)
+        {
+            var known = GetReport(report.ProvinceId);
+            if (known == null || known.WrittenOn <= report.WrittenOn)
+                _reports[report.ProvinceId] = report;
         }
 
         /// <summary>

@@ -33,7 +33,23 @@ namespace Census.Core.Simulation
             var random = new DeterministicRandom(seed);
             var provinces = CreateProvinces(map, economy, governors, random);
 
-            return new World(map, economy, governors, new SimClock(StartDate), random, countries, provinces);
+            var world = new World(map, economy, governors, new SimClock(StartDate), random, countries, provinces);
+            GiveFirstReports(world);
+            return world;
+        }
+
+        /// <summary>
+        /// The player already knows something on the first day: one report from every province, written and
+        /// arrived today. Nothing has been produced yet, so the governors write what a usual month brings.
+        /// </summary>
+        private static void GiveFirstReports(World world)
+        {
+            foreach (var province in world.Provinces.Where(p => p.OwnerId == OttomanEmpireId))
+            {
+                var declaration = Declaration.Of(province, ProductionSystem.MonthlyOutput(world, province));
+                world.Knowledge.Receive(new ProvinceReport(province.ProvinceId, ReportSource.Governor, StartDate,
+                    StartDate, declaration, TaxFormula.Sent(world, province, declaration).Total));
+            }
         }
 
         /// <summary>
