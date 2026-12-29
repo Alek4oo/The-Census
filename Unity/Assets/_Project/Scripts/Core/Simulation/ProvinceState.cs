@@ -41,6 +41,12 @@ namespace Census.Core.Simulation
         /// <summary>Who rules the province. Never null.</summary>
         public Governor Governor { get; internal set; }
 
+        /// <summary>
+        /// What the governor said about the last month, or null before the first one. Not the truth, but not for
+        /// the UI either: the player learns it when the report reaches the capital.
+        /// </summary>
+        public Declaration LastDeclaration { get; internal set; }
+
         /// <summary>Throws ArgumentException if there is not exactly one group for each social class.</summary>
         public ProvinceState(int provinceId, int ownerId, IEnumerable<PopGroup> groups, int stationLevel,
             Governor governor, TaxLevel taxLevel = TaxLevel.Normal)

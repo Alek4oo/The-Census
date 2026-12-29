@@ -49,6 +49,7 @@ namespace Census.Core.Simulation
                 hash = Add(hash, province.Station.LastOutput);
                 hash = Add(hash, province.YieldPerMille);
                 hash = AddGovernor(hash, province.Governor);
+                hash = AddDeclaration(hash, province.LastDeclaration);
 
                 foreach (var group in province.Groups)
                 {
@@ -70,6 +71,16 @@ namespace Census.Core.Simulation
             hash = Add(hash, governor.HiddenPopulationPerMille);
             hash = Add(hash, governor.HiddenOutputPerMille);
             return Add(hash, governor.StolenGold);
+        }
+
+        private static ulong AddDeclaration(ulong hash, Declaration declaration)
+        {
+            if (declaration == null)
+                return Add(hash, 0);
+
+            foreach (var size in declaration.GroupSizes)
+                hash = Add(hash, size);
+            return Add(hash, declaration.Output);
         }
 
         private static ulong AddBudget(ulong hash, MonthlyBudget budget)

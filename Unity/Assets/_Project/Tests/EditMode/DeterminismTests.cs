@@ -124,11 +124,20 @@ namespace Census.Core.Tests
             yield return Change("HiddenPopulation", w => w.Provinces[1].Governor.HiddenPopulationPerMille++);
             yield return Change("HiddenOutput", w => w.Provinces[1].Governor.HiddenOutputPerMille++);
             yield return Change("StolenGold", w => w.Provinces[1].Governor.StolenGold++);
+            yield return ChangeDeclaration("Peasants", new Declaration(new[] { 2, 1, 1, 1 }, 1));
+            yield return ChangeDeclaration("Elite", new Declaration(new[] { 1, 1, 1, 2 }, 1));
+            yield return ChangeDeclaration("Output", new Declaration(new[] { 1, 1, 1, 1 }, 2));
+            yield return ChangeDeclaration("Missing", null);
         }
 
         private static TestCaseData ChangeBudget(string line, MonthlyBudget budget)
         {
             return Change("Budget" + line, w => w.Countries[0].LastBudget = budget);
+        }
+
+        private static TestCaseData ChangeDeclaration(string part, Declaration declaration)
+        {
+            return Change("Declaration" + part, w => w.Provinces[1].LastDeclaration = declaration);
         }
 
         private static TestCaseData ChangeGovernor(string name, Func<Governor, Governor> change)
@@ -146,6 +155,7 @@ namespace Census.Core.Tests
         public void Hash_ChangesWhenOneValueChanges(Action<World> change)
         {
             var world = NewGame(42).World;
+            world.Provinces[1].LastDeclaration = new Declaration(new[] { 1, 1, 1, 1 }, 1);
             var before = StateHasher.Hash(world);
 
             change(world);
