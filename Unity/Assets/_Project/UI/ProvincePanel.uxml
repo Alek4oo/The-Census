@@ -7,6 +7,21 @@
         </ui:VisualElement>
         <ui:Label name="capital" text="Capital" class="province-panel__capital" />
         <ui:Label name="resource" text="Resource: Grain" class="province-panel__row" />
+        <!-- What the governor wrote, with the date of the letter. -->
+        <ui:VisualElement name="report" class="province-panel__section">
+            <ui:Label name="report-date" text="Report of 1 February 1768" class="province-panel__caption" />
+            <ui:Label name="population" text="Population: 8,000" class="province-panel__row" />
+            <ui:Label name="output" text="Output: 139 Grain" class="province-panel__row" />
+            <ui:Label name="tax-sent" text="Tax sent: 23 gold" class="province-panel__row" />
+        </ui:VisualElement>
+        <ui:VisualElement name="governor" class="province-panel__section">
+            <ui:Label name="governor-name" text="Governor: Osman Pasha" class="province-panel__row" />
+            <ui:VisualElement class="province-panel__loyalty">
+                <ui:Label text="Loyalty" class="province-panel__row" />
+                <ui:ProgressBar name="loyalty" low-value="0" high-value="100" value="62" title="62" class="province-panel__loyalty-bar" />
+            </ui:VisualElement>
+            <ui:Label name="in-office" text="In office since January 1768" class="province-panel__caption" />
+        </ui:VisualElement>
         <ui:Label name="prices" text="Local prices: no reports yet" class="province-panel__row province-panel__prices" />
         <!-- Only for the player's own provinces. -->
         <ui:VisualElement name="orders" class="province-panel__orders">

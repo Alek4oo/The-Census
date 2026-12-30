@@ -22,7 +22,8 @@ namespace Census.Core.Tests
 
         private static World Create(IEnumerable<Country> countries, params ProvinceState[] provinces)
         {
-            return new World(SmallMap(), TestEconomy.Create(), new SimClock(new DateTime(1768, 1, 1)),
+            return new World(SmallMap(), TestEconomy.Create(), TestGovernors.Create(),
+                new SimClock(new DateTime(1768, 1, 1)),
                 new DeterministicRandom(1), countries, provinces);
         }
 
@@ -31,7 +32,7 @@ namespace Census.Core.Tests
         [Test]
         public void CreateNew_HasOneOttomanStatePerProvince()
         {
-            var world = WorldFactory.CreateNew(SmallMap(), TestEconomy.Create(), 42);
+            var world = WorldFactory.CreateNew(SmallMap(), TestEconomy.Create(), TestGovernors.Create(), 42);
 
             Assert.That(world.Clock.Date, Is.EqualTo(new DateTime(1768, 1, 1)));
             Assert.That(world.Countries.Single().Name, Is.EqualTo("Ottoman Empire"));
@@ -100,6 +101,17 @@ namespace Census.Core.Tests
                 TestEconomy.Province(1, 1, 10), TestEconomy.Province(1, 1, 10)));
 
             Assert.That(e.Message, Does.Contain("two states"));
+        }
+
+        [Test]
+        public void Constructor_GovernorWithUnknownName_Throws()
+        {
+            var province = TestEconomy.Province(1, 1, 10);
+            province.Governor = new Governor(TestGovernors.MaxProvinces, 100, 80, new DateTime(1768, 1, 1));
+
+            var e = Assert.Throws<ArgumentException>(() => Create(OneCountry(), province));
+
+            Assert.That(e.Message, Does.Contain("unknown name"));
         }
 
         [Test]

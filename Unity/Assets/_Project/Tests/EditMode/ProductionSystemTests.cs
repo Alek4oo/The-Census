@@ -15,7 +15,7 @@ namespace Census.Core.Tests
             {
                 new Province(1, "a", "A", 0x000001, resource, true, new int[0], population, stationLevel)
             });
-            return WorldFactory.CreateNew(map, TestEconomy.Create(), 42);
+            return WorldFactory.CreateNew(map, TestEconomy.Create(), TestGovernors.Create(), 42);
         }
 
         /// <summary>The output of one month, in 1/1000 of a unit.</summary>
@@ -51,13 +51,13 @@ namespace Census.Core.Tests
         [TestCase(ResourceType.Grain, 156600)]
         [TestCase(ResourceType.Meat, 140400)]
         [TestCase(ResourceType.Fish, 140400)]
-        [TestCase(ResourceType.Wood, 180000)]
-        [TestCase(ResourceType.Stone, 135000)]
-        [TestCase(ResourceType.Gold, 120000)]
-        public void Tick_BadHarvest_LowersOnlyFood(ResourceType resource, long expected)
+        [TestCase(ResourceType.Wood, 162000)]
+        [TestCase(ResourceType.Stone, 121500)]
+        [TestCase(ResourceType.Gold, 108000)]
+        public void Tick_BadYear_LowersEveryResource(ResourceType resource, long expected)
         {
             var world = OneProvince(resource, 10000, 2);
-            world.Provinces[0].HarvestPerMille = 900;
+            world.Provinces[0].YieldPerMille = 900;
 
             Assert.That(Produce(world), Is.EqualTo(expected));
         }

@@ -1,7 +1,8 @@
-"""Draws the population, the prices and the treasury from the CSV files of tools/headless.
+"""Draws the population (real and reported), the prices and the treasury from the CSV files of tools/headless.
 
 Usage: python balance.py <output folder> <game.csv> [more games...]
-Writes population.png, prices.png and treasury.png. With more than one file, every game is one thin line.
+Writes population.png, reported.png, prices.png and treasury.png.
+With more than one file, every game is one thin line.
 The labels are in Bulgarian, because the charts are for the thesis.
 
 Example, from the root folder of the repository:
@@ -21,6 +22,7 @@ INK, MUTED, GRID = "#191919", "#666666", "#e4e4e4"
 # Column in the CSV, name in the chart, colour. The colours can be told apart by colour-blind people too.
 PRICES = [("food_price", "Храна", "#257de0"), ("wood_price", "Дърво", "#f47230"), ("stone_price", "Камък", "#00b894")]
 BLUE = PRICES[0][2]
+POPULATION = [("population", "Истинско", BLUE), ("reported_population", "Докладвано", PRICES[1][2])]
 
 
 def read(path):
@@ -78,6 +80,8 @@ def main():
 
     draw(games, [("population", "Население", BLUE)], "Население на империята", "Брой хора",
          thousands, os.path.join(folder, "population.png"))
+    draw(games, POPULATION, "Истинско и докладвано население", "Брой хора",
+         thousands, os.path.join(folder, "reported.png"))
     draw(games, PRICES, "Цени на националния пазар", "Злато за единица стока",
          gold, os.path.join(folder, "prices.png"))
     draw(games, [("treasury", "Хазна", BLUE)], "Хазна", "Злато",

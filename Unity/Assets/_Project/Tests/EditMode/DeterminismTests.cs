@@ -22,7 +22,7 @@ namespace Census.Core.Tests
                 new Province(1, "a", "A", 0x000001, ResourceType.Grain, true, new[] { 2 }),
                 new Province(2, "b", "B", 0x000002, ResourceType.Wood, false, new[] { 1, 3 }),
                 new Province(3, "c", "C", 0x000003, ResourceType.Fish, false, new[] { 2 })
-            }), TestEconomy.Create(), seed);
+            }), TestEconomy.Create(), TestGovernors.Create(), seed);
         }
 
         /// <summary>Plays ten years and gives each command on its day.</summary>
@@ -112,13 +112,86 @@ namespace Census.Core.Tests
             yield return Change("StationLevel", w => w.Provinces[1].Station.Level++);
             yield return Change("StationUpgrade", w => w.Provinces[1].Station.UpgradeDoneDay = 0);
             yield return Change("StationOutput", w => w.Provinces[1].Station.LastOutput++);
-            yield return Change("Harvest", w => w.Provinces[1].HarvestPerMille++);
+            yield return Change("Yield", w => w.Provinces[1].YieldPerMille++);
             yield return Change("TaxLevel", w => w.Provinces[1].TaxLevel = TaxLevel.Low);
+            yield return ChangeGovernor("Name",
+                g => new Governor(5 - g.NameIndex, g.Honesty, g.Loyalty, g.AppointedOn));
+            yield return ChangeGovernor("Honesty",
+                g => new Governor(g.NameIndex, 100 - g.Honesty, g.Loyalty, g.AppointedOn));
+            yield return ChangeGovernor("Date",
+                g => new Governor(g.NameIndex, g.Honesty, g.Loyalty, g.AppointedOn.AddDays(1)));
+            yield return Change("Loyalty", w => w.Provinces[1].Governor.Loyalty--);
+            yield return Change("HiddenPopulation", w => w.Provinces[1].Governor.HiddenPopulationPerMille++);
+            yield return Change("HiddenOutput", w => w.Provinces[1].Governor.HiddenOutputPerMille++);
+            yield return Change("StolenGold", w => w.Provinces[1].Governor.StolenGold++);
+            yield return ChangeDeclaration("Peasants", new Declaration(new[] { 2, 1, 1, 1 }, 1));
+            yield return ChangeDeclaration("Elite", new Declaration(new[] { 1, 1, 1, 2 }, 1));
+            yield return ChangeDeclaration("Output", new Declaration(new[] { 1, 1, 1, 1 }, 2));
+            yield return ChangeDeclaration("Missing", null);
+        }
+
+        /// <summary>The first report, and the same with one difference each.</summary>
+        private static IEnumerable<TestCaseData> OtherReports()
+        {
+            var day = new DateTime(1768, 2, 1);
+            var truth = new Declaration(new[] { 1, 1, 1, 1 }, 1);
+            yield return OtherReport("Province", new ProvinceReport(3, 0, day, day.AddDays(9), truth, 1));
+            yield return OtherReport("Source", new ProvinceReport(2, (ReportSource)1, day, day.AddDays(9), truth, 1));
+            yield return OtherReport("WrittenOn", new ProvinceReport(2, 0, day.AddDays(1), day.AddDays(9), truth, 1));
+            yield return OtherReport("ArrivesOn", new ProvinceReport(2, 0, day, day.AddDays(8), truth, 1));
+            yield return OtherReport("People",
+                new ProvinceReport(2, 0, day, day.AddDays(9), new Declaration(new[] { 1, 2, 1, 1 }, 1), 1));
+            yield return OtherReport("Output",
+                new ProvinceReport(2, 0, day, day.AddDays(9), new Declaration(new[] { 1, 1, 1, 1 }, 2), 1));
+            yield return OtherReport("TaxSent", new ProvinceReport(2, 0, day, day.AddDays(9), truth, 2));
+        }
+
+        private static TestCaseData OtherReport(string name, ProvinceReport report)
+        {
+            return new TestCaseData(report).SetName("Hash_NoticesInAReport_" + name);
+        }
+
+        /// <summary>Both while the courier is on the way and after he has come.</summary>
+        [TestCaseSource(nameof(OtherReports))]
+        public void Hash_ChangesWhenAReportIsDifferent(ProvinceReport other)
+        {
+            var day = new DateTime(1768, 2, 1);
+            var usual = new ProvinceReport(2, ReportSource.Governor, day, day.AddDays(9),
+                new Declaration(new[] { 1, 1, 1, 1 }, 1), 1);
+
+            Assert.That(HashWith(w => w.Events.Schedule(40, new ReportArrived(other))),
+                Is.Not.EqualTo(HashWith(w => w.Events.Schedule(40, new ReportArrived(usual)))));
+            Assert.That(HashWith(w => w.Knowledge.Receive(other)),
+                Is.Not.EqualTo(HashWith(w => w.Knowledge.Receive(usual))));
+        }
+
+        [Test]
+        public void Hash_NoticesTheDayOfAnEvent()
+        {
+            Assert.That(HashWith(w => w.Events.Schedule(5, new EmptyEvent())),
+                Is.Not.EqualTo(HashWith(w => w.Events.Schedule(6, new EmptyEvent()))));
+        }
+
+        private static ulong HashWith(Action<World> change)
+        {
+            var world = NewGame(42).World;
+            change(world);
+            return StateHasher.Hash(world);
         }
 
         private static TestCaseData ChangeBudget(string line, MonthlyBudget budget)
         {
             return Change("Budget" + line, w => w.Countries[0].LastBudget = budget);
+        }
+
+        private static TestCaseData ChangeDeclaration(string part, Declaration declaration)
+        {
+            return Change("Declaration" + part, w => w.Provinces[1].LastDeclaration = declaration);
+        }
+
+        private static TestCaseData ChangeGovernor(string name, Func<Governor, Governor> change)
+        {
+            return Change("Governor" + name, w => w.Provinces[1].Governor = change(w.Provinces[1].Governor));
         }
 
         private static TestCaseData Change(string name, Action<World> change)
@@ -131,6 +204,7 @@ namespace Census.Core.Tests
         public void Hash_ChangesWhenOneValueChanges(Action<World> change)
         {
             var world = NewGame(42).World;
+            world.Provinces[1].LastDeclaration = new Declaration(new[] { 1, 1, 1, 1 }, 1);
             var before = StateHasher.Hash(world);
 
             change(world);

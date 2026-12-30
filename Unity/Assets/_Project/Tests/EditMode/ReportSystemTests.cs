@@ -25,9 +25,9 @@ namespace Census.Core.Tests
         }
 
         [Test]
-        public void FirstReport_HasTheNumbersOfTheMarket()
+        public void FirstReport_HonestGovernors_HasTheNumbersOfTheMarket()
         {
-            var simulation = RealGame.Create(42);
+            var simulation = RealGame.CreateHonest(42);
             AdvanceTo(simulation, 1768, 2);
 
             var report = simulation.World.Knowledge.LatestEconomy;
@@ -38,6 +38,47 @@ namespace Census.Core.Tests
             Assert.That(report.Goods.Select(g => g.Need), Is.EqualTo(market.Goods.Select(g => g.Need / 1000)));
             Assert.That(report.Goods.Select(g => g.Price), Is.EqualTo(market.Goods.Select(g => g.Price)));
             Assert.That(report.Goods.Select(g => g.PreviousPrice), Is.EqualTo(new[] { 100, 150, 300 }));
+        }
+
+        /// <summary>
+        /// What the player sees is smaller than the truth, but the price stays real and tells on them.
+        /// </summary>
+        [Test]
+        public void FirstReport_WithLiars_ShowsLessThanTheMarket([Range(1, 20)] int seed)
+        {
+            var simulation = RealGame.Create((ulong)seed);
+            AdvanceTo(simulation, 1768, 2);
+
+            var report = simulation.World.Knowledge.LatestEconomy;
+            foreach (var good in report.Goods)
+            {
+                var market = simulation.World.Market[good.Good];
+                Assert.That(good.Output, Is.LessThanOrEqualTo(market.Supply / 1000), good.Good.ToString());
+                Assert.That(good.Need, Is.LessThan(market.Need / 1000), good.Good.ToString());
+                Assert.That(good.Price, Is.EqualTo(market.Price), good.Good.ToString());
+            }
+            Assert.That(report.Goods[0].Output, Is.LessThan(simulation.World.Market[Good.Food].Supply / 1000));
+        }
+
+        [Test]
+        public void Report_IsTheSumOfTheReportsThatHaveArrived()
+        {
+            var simulation = RealGame.Create(42);
+            AdvanceTo(simulation, 1770, 6);
+            var world = simulation.World;
+            var reports = world.Provinces.Select(p => world.Knowledge.GetReport(p.ProvinceId)).ToArray();
+            Assert.That(reports.Select(r => r.WrittenOn).Distinct().Count(), Is.GreaterThan(1),
+                "far provinces must be in the table with older numbers");
+
+            foreach (var good in world.Knowledge.LatestEconomy.Goods)
+            {
+                var output = reports.Where(r => world.Map.GetById(r.ProvinceId).Resource.ToGood() == good.Good)
+                    .Sum(r => r.Declaration.Output);
+                var need = reports.Sum(r => r.Declaration.GroupSizes
+                    .Select((size, i) => (long)size * world.Economy.Class((SocialClass)i).Need(good.Good)).Sum());
+                Assert.That(good.Output, Is.EqualTo(output / 1000), good.Good.ToString());
+                Assert.That(good.Need, Is.EqualTo(need / 1000), good.Good.ToString());
+            }
         }
 
         [Test]

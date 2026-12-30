@@ -15,7 +15,7 @@ namespace Census.Core.Tests
             {
                 new Province(1, "a", "A", 0x000001, resource, true, new int[0], 10000, 2)
             });
-            var world = WorldFactory.CreateNew(map, TestEconomy.Create(), 42);
+            var world = WorldFactory.CreateNew(map, TestEconomy.Create(), TestGovernors.Create(), 42);
             world.Provinces[0].Station.LastOutput = 100000;
             world.Provinces[0].TaxLevel = taxLevel;
             return world;
@@ -23,6 +23,7 @@ namespace Census.Core.Tests
 
         private static MonthlyBudget Tick(World world)
         {
+            new DeclarationSystem().Tick(world); // everybody is honest here
             new BudgetSystem().Tick(world);
             return world.Countries[0].LastBudget;
         }
@@ -81,6 +82,12 @@ namespace Census.Core.Tests
         }
 
         [Test]
+        public void Tick_NobodyHasDeclared_Throws()
+        {
+            Assert.Throws<InvalidOperationException>(() => new BudgetSystem().Tick(OneProvince(ResourceType.Wood)));
+        }
+
+        [Test]
         public void Tick_NotEnoughGold_TreasuryGoesBelowZero()
         {
             var world = OneProvince(ResourceType.Wood);
@@ -100,7 +107,8 @@ namespace Census.Core.Tests
                 new Province(2, "b", "B", 0x000002, ResourceType.Wood, false, new[] { 1 }, 10000, 1)
             });
 
-            Assert.That(Tick(WorldFactory.CreateNew(map, TestEconomy.Create(), 42)).HeadTax, Is.EqualTo(23));
+            var world = WorldFactory.CreateNew(map, TestEconomy.Create(), TestGovernors.Create(), 42);
+            Assert.That(Tick(world).HeadTax, Is.EqualTo(23));
         }
 
         [Test]
@@ -111,7 +119,8 @@ namespace Census.Core.Tests
                 new Province(1, "a", "A", 0x000001, ResourceType.Grain, true, new[] { 2 }),
                 new Province(2, "b", "B", 0x000002, ResourceType.Wood, false, new[] { 1 })
             });
-            var world = new World(map, TestEconomy.Create(), new SimClock(new DateTime(1768, 1, 1)),
+            var world = new World(map, TestEconomy.Create(), TestGovernors.Create(),
+                new SimClock(new DateTime(1768, 1, 1)),
                 new DeterministicRandom(1), new[] { new Country(1, "a", 0), new Country(2, "b", 0) },
                 new[] { TestEconomy.Province(1, 1, 10000), TestEconomy.Province(2, 2, 20000) });
             Tick(world);
@@ -121,13 +130,13 @@ namespace Census.Core.Tests
         }
 
         /// <summary>
-        /// The first month of the real game brings a small profit. If you change the balance on purpose,
-        /// change the numbers here too.
+        /// With honest governors the first month of the real game brings a small profit. If you change the balance
+        /// on purpose, change the numbers here too.
         /// </summary>
         [Test]
-        public void RealData_FirstMonth_BringsASmallProfit()
+        public void RealData_FirstMonth_HonestGovernors_BringsASmallProfit()
         {
-            var simulation = RealGame.Create(42);
+            var simulation = RealGame.CreateHonest(42);
 
             while (simulation.World.Clock.Date.Month == 1)
                 simulation.AdvanceDay();
@@ -138,7 +147,7 @@ namespace Census.Core.Tests
             Assert.That(budget.GoldMines, Is.EqualTo(120).Within(2));
             Assert.That(budget.Salaries, Is.EqualTo(330));
             Assert.That(budget.StationUpkeep, Is.EqualTo(256));
-            Assert.That(budget.CourtAndArmy, Is.EqualTo(500));
+            Assert.That(budget.CourtAndArmy, Is.EqualTo(400));
             Assert.That(simulation.World.Countries[0].Treasury, Is.EqualTo(1000 + budget.Balance));
         }
     }

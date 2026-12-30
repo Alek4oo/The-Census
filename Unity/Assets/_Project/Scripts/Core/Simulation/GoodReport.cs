@@ -2,15 +2,19 @@ using Census.Core.Model;
 
 namespace Census.Core.Simulation
 {
-    /// <summary>One line of the monthly report: a good and what happened with it. Never changes.</summary>
+    /// <summary>
+    /// One line of the monthly report: a good and what happened with it. Never changes.
+    /// The output and the need are what the governors say, the prices are real. So a low price of a good that
+    /// seems to be missing is a sign that somebody lies.
+    /// </summary>
     public sealed class GoodReport
     {
         public Good Good { get; }
 
-        /// <summary>Whole units produced this month.</summary>
+        /// <summary>Whole units produced in one month, by the reports of the governors.</summary>
         public long Output { get; }
 
-        /// <summary>Whole units that the people needed this month.</summary>
+        /// <summary>Whole units that the reported people need in one month.</summary>
         public long Need { get; }
 
         /// <summary>Market price of one unit in 1/100 gold.</summary>

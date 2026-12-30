@@ -20,7 +20,7 @@ namespace Census.Core.Tests
             {
                 new Province(1, "a", "A", 0x000001, resource, true, new int[0], 10000, 1)
             });
-            var world = WorldFactory.CreateNew(map, TestEconomy.Create(), 42);
+            var world = WorldFactory.CreateNew(map, TestEconomy.Create(), TestGovernors.Create(), 42);
             world.Provinces[0].Station.LastOutput = output;
             return world;
         }
@@ -158,7 +158,7 @@ namespace Census.Core.Tests
         [Test]
         public void RealData_FirstMonth_HasJustEnoughFood()
         {
-            var simulation = RealGame.Create(42);
+            var simulation = RealGame.CreateWithUsualPopulation(42);
 
             while (simulation.World.Clock.Date.Month == 1)
                 simulation.AdvanceDay();

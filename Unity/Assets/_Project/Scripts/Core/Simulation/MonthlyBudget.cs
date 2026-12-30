@@ -1,7 +1,8 @@
 namespace Census.Core.Simulation
 {
     /// <summary>
-    /// What a country earned and paid in one month, line by line, in whole gold.
+    /// What a country earned and paid in one month, line by line, in whole gold. The income is what reached the
+    /// treasury, without what the governors kept.
     /// Expenses are positive numbers too; Balance subtracts them.
     /// </summary>
     public sealed class MonthlyBudget
@@ -15,7 +16,7 @@ namespace Census.Core.Simulation
         /// <summary>Income: paid by people for themselves; how much depends on their social class.</summary>
         public long HeadTax { get; }
 
-        /// <summary>Income: all the gold from the mines.</summary>
+        /// <summary>Income: the gold from the mines.</summary>
         public long GoldMines { get; }
 
         /// <summary>Expense: the officials of the provinces.</summary>

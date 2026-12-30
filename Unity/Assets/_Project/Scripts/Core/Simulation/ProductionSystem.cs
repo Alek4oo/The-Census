@@ -7,7 +7,7 @@ namespace Census.Core.Simulation
     /// <summary>
     /// Every month each station produces the resource of its province:
     ///   workers = min(jobs at the station, half of the peasants and craftsmen)
-    ///   output  = workers * output of one worker (food also depends on the harvest)
+    ///   output  = workers * output of one worker * how good the year is
     /// </summary>
     public sealed class ProductionSystem : ISimulationSystem
     {
@@ -16,16 +16,17 @@ namespace Census.Core.Simulation
         public void Tick(World world)
         {
             foreach (var province in world.Provinces)
-            {
-                var resource = world.Map.GetById(province.ProvinceId).Resource;
+                province.Station.LastOutput = MonthlyOutput(world, province);
+        }
 
-                // One worker makes OutputPer1000Workers thousandths, so this is already in 1/1000 of a unit.
-                var output = (long)Workers(province, world.Economy) * world.Economy.OutputPer1000Workers(resource);
-                if (resource.ToGood() == Good.Food)
-                    output = output * province.HarvestPerMille / 1000;
+        /// <summary>What the station produces in one month, as things are now, in 1/1000 of a unit.</summary>
+        internal static long MonthlyOutput(World world, ProvinceState province)
+        {
+            var resource = world.Map.GetById(province.ProvinceId).Resource;
 
-                province.Station.LastOutput = output;
-            }
+            // One worker makes OutputPer1000Workers thousandths, so this is already in 1/1000 of a unit.
+            var output = (long)Workers(province, world.Economy) * world.Economy.OutputPer1000Workers(resource);
+            return output * province.YieldPerMille / 1000;
         }
 
         /// <summary>

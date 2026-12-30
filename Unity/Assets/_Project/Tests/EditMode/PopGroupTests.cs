@@ -52,7 +52,8 @@ namespace Census.Core.Tests
         [Test]
         public void ProvinceState_UnorderedGroups_AreSortedByClass()
         {
-            var province = new ProvinceState(1, 1, PopGroup.Split(10000, TestEconomy.Create()).Reverse(), 1);
+            var province = new ProvinceState(1, 1, PopGroup.Split(10000, TestEconomy.Create()).Reverse(), 1,
+                TestGovernors.Honest());
 
             Assert.That(province.Groups.Select(g => g.Class), Is.EqualTo(new[]
                 { SocialClass.Peasants, SocialClass.Craftsmen, SocialClass.Merchants, SocialClass.Elite }));
@@ -73,9 +74,10 @@ namespace Census.Core.Tests
         {
             var groups = PopGroup.Split(10000, TestEconomy.Create());
 
-            Assert.Throws<ArgumentException>(() => new ProvinceState(1, 1, groups.Skip(1), 1));
-            Assert.Throws<ArgumentException>(() => new ProvinceState(1, 1, groups.Append(groups[0]), 1));
-            Assert.Throws<ArgumentNullException>(() => new ProvinceState(1, 1, null, 1));
+            Assert.Throws<ArgumentException>(() => new ProvinceState(1, 1, groups.Skip(1), 1, TestGovernors.Honest()));
+            Assert.Throws<ArgumentException>(() => new ProvinceState(1, 1, groups.Append(groups[0]), 1,
+                TestGovernors.Honest()));
+            Assert.Throws<ArgumentNullException>(() => new ProvinceState(1, 1, null, 1, TestGovernors.Honest()));
         }
     }
 }

@@ -62,7 +62,8 @@ namespace Census.Headless
         {
             var map = ProvinceLoader.Load(File.ReadAllText(Path.Combine(path, "provinces.json")));
             var economy = EconomyLoader.Load(File.ReadAllText(Path.Combine(path, "economy.json")));
-            var simulation = GameSimulation.CreateNew(map, economy, seed);
+            var governors = GovernorLoader.Load(File.ReadAllText(Path.Combine(path, "governors.json")), map.Count);
+            var simulation = GameSimulation.CreateNew(map, economy, governors, seed);
             var world = simulation.World;
             var end = world.Clock.Date.AddYears(years);
 

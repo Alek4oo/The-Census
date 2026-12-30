@@ -22,6 +22,13 @@ namespace Census.Core.Simulation
             hash = Add(hash, world.Clock.DayNumber);
             hash = Add(hash, unchecked((long)world.Random.State));
             hash = Add(hash, world.Events.Count);
+            foreach (var (day, waiting) in world.Events.Waiting)
+            {
+                hash = Add(hash, day);
+                // Otherwise a different number in a report would stay unnoticed until it arrives.
+                if (waiting is ReportArrived arrival)
+                    hash = AddProvinceReport(hash, arrival.Report);
+            }
 
             foreach (var good in world.Market.Goods)
             {
@@ -47,7 +54,9 @@ namespace Census.Core.Simulation
                 hash = Add(hash, province.Station.Level);
                 hash = Add(hash, province.Station.UpgradeDoneDay ?? -1); // no day is negative
                 hash = Add(hash, province.Station.LastOutput);
-                hash = Add(hash, province.HarvestPerMille);
+                hash = Add(hash, province.YieldPerMille);
+                hash = AddGovernor(hash, province.Governor);
+                hash = AddDeclaration(hash, province.LastDeclaration);
 
                 foreach (var group in province.Groups)
                 {
@@ -57,7 +66,40 @@ namespace Census.Core.Simulation
                 }
             }
 
+            foreach (var report in world.Knowledge.Reports)
+                hash = AddProvinceReport(hash, report);
             return AddReport(hash, world.Knowledge.LatestEconomy);
+        }
+
+        private static ulong AddGovernor(ulong hash, Governor governor)
+        {
+            hash = Add(hash, governor.NameIndex);
+            hash = Add(hash, governor.Honesty);
+            hash = Add(hash, governor.Loyalty);
+            hash = Add(hash, governor.AppointedOn.Ticks);
+            hash = Add(hash, governor.HiddenPopulationPerMille);
+            hash = Add(hash, governor.HiddenOutputPerMille);
+            return Add(hash, governor.StolenGold);
+        }
+
+        private static ulong AddProvinceReport(ulong hash, ProvinceReport report)
+        {
+            hash = Add(hash, report.ProvinceId);
+            hash = Add(hash, (int)report.Source);
+            hash = Add(hash, report.WrittenOn.Ticks);
+            hash = Add(hash, report.ArrivesOn.Ticks);
+            hash = AddDeclaration(hash, report.Declaration);
+            return Add(hash, report.TaxSent);
+        }
+
+        private static ulong AddDeclaration(ulong hash, Declaration declaration)
+        {
+            if (declaration == null)
+                return Add(hash, 0);
+
+            foreach (var size in declaration.GroupSizes)
+                hash = Add(hash, size);
+            return Add(hash, declaration.Output);
         }
 
         private static ulong AddBudget(ulong hash, MonthlyBudget budget)

@@ -33,16 +33,19 @@ namespace Census.Core.Simulation
         }
 
         /// <summary>A new game with all the systems of the real game. Used by Unity and the console runner.</summary>
-        public static GameSimulation CreateNew(ProvinceRegistry map, EconomyConfig economy, ulong seed)
+        public static GameSimulation CreateNew(ProvinceRegistry map, EconomyConfig economy, GovernorConfig governors,
+            ulong seed)
         {
-            return new GameSimulation(WorldFactory.CreateNew(map, economy, seed), new ISimulationSystem[]
+            return new GameSimulation(WorldFactory.CreateNew(map, economy, governors, seed), new ISimulationSystem[]
             {
                 new ProductionSystem(),
                 new MarketSystem(), // sells what was just produced
-                new BudgetSystem(), // taxes it at the new prices
+                new DeclarationSystem(), // the governors say what they want to be known
+                new BudgetSystem(), // collects taxes for what they said, at the new prices
                 new ReportSystem(), // must be the last monthly system
                 new PopulationGrowthSystem(),
-                new HarvestSystem()
+                new HarvestSystem(),
+                new DeceptionSystem() // must be the last yearly system
             });
         }
 

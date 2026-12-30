@@ -35,26 +35,10 @@ namespace Census.Core.Simulation
             return Math.Max(1, (int)((long)marketPrice * _economy.LocalPricePerMille(distance) / 1000));
         }
 
-        /// <summary>
-        /// Breadth-first search from all producers at once: first the producers (0), then their neighbours (1),
-        /// then the neighbours of those (2) and so on. The first time a province is reached is by the shortest way.
-        /// </summary>
         private static Dictionary<int, int> FindDistances(ProvinceRegistry map, Good good)
         {
-            var distances = map.All.Where(p => p.Resource.ToGood() == good).ToDictionary(p => p.Id, _ => 0);
-            var waiting = new Queue<int>(distances.Keys);
-            while (waiting.Count > 0)
-            {
-                var id = waiting.Dequeue();
-                foreach (var neighbour in map.GetById(id).NeighborIds)
-                {
-                    if (distances.ContainsKey(neighbour))
-                        continue;
-                    distances.Add(neighbour, distances[id] + 1);
-                    waiting.Enqueue(neighbour);
-                }
-            }
-            return distances;
+            return MapDistances.BordersToNearest(map,
+                map.All.Where(p => p.Resource.ToGood() == good).Select(p => p.Id));
         }
     }
 }

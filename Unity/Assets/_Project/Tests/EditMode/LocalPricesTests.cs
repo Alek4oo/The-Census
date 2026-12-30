@@ -54,7 +54,7 @@ namespace Census.Core.Tests
         [Test]
         public void Market_PeopleFarFromTheForest_BuyLessWood()
         {
-            var world = WorldFactory.CreateNew(Line(), Economy(), 42);
+            var world = WorldFactory.CreateNew(Line(), Economy(), TestGovernors.Create(), 42);
             world.Provinces[0].Station.LastOutput = 10000000; // enough for everybody
             new MarketSystem().Tick(world);
 
@@ -68,7 +68,7 @@ namespace Census.Core.Tests
         [Test]
         public void Market_FoodIsBoughtEverywhere_EvenWhenItIsExpensive()
         {
-            var world = WorldFactory.CreateNew(Line(), Economy(), 42);
+            var world = WorldFactory.CreateNew(Line(), Economy(), TestGovernors.Create(), 42);
             foreach (var province in world.Provinces)
                 province.Station.LastOutput = 10000000;
             new MarketSystem().Tick(world);
@@ -79,7 +79,7 @@ namespace Census.Core.Tests
         [Test]
         public void Knowledge_ShowsLocalPricesOnlyAfterTheFirstReport()
         {
-            var simulation = GameSimulation.CreateNew(Line(), Economy(), 42);
+            var simulation = GameSimulation.CreateNew(Line(), Economy(), TestGovernors.Create(), 42);
             var knowledge = simulation.World.Knowledge;
             Assert.That(knowledge.GetLocalPrice(3, Good.Wood), Is.Null);
 
@@ -93,7 +93,7 @@ namespace Census.Core.Tests
         [Test]
         public void Upgrade_IsCheaperNearTheMaterials()
         {
-            var world = WorldFactory.CreateNew(Line(), Economy(), 42);
+            var world = WorldFactory.CreateNew(Line(), Economy(), TestGovernors.Create(), 42);
 
             // Level 1: 100 gold + 40 wood * 1.20 or 1.80 + 20 stone * 3.60 (nobody produces stone here).
             Assert.That(UpgradeStationCommand.Cost(world, world.Provinces[0]), Is.EqualTo(220));

@@ -13,8 +13,8 @@ namespace Census.Core.Simulation
     /// </summary>
     public sealed class ProvinceState
     {
-        /// <summary>HarvestPerMille in a normal year.</summary>
-        public const int NormalHarvest = 1000;
+        /// <summary>YieldPerMille in a normal year.</summary>
+        public const int NormalYield = 1000;
 
         /// <summary>Id of the Model.Province this state belongs to.</summary>
         public int ProvinceId { get; }
@@ -31,16 +31,25 @@ namespace Census.Core.Simulation
         public Station Station { get; }
 
         /// <summary>
-        /// How good the harvest is this year, in 1/1000 of a normal one. Changes the output of grain,
-        /// meat and fish only.
+        /// How much the fields, forests or mines give this year, in 1/1000 of a normal year. HarvestSystem
+        /// decides it.
         /// </summary>
-        public int HarvestPerMille { get; internal set; } = NormalHarvest;
+        public int YieldPerMille { get; internal set; } = NormalYield;
 
         public TaxLevel TaxLevel { get; internal set; }
 
+        /// <summary>Who rules the province. Never null.</summary>
+        public Governor Governor { get; internal set; }
+
+        /// <summary>
+        /// What the governor said about the last month, or null before the first one. Not the truth, but not for
+        /// the UI either: the player learns it when the report reaches the capital.
+        /// </summary>
+        public Declaration LastDeclaration { get; internal set; }
+
         /// <summary>Throws ArgumentException if there is not exactly one group for each social class.</summary>
         public ProvinceState(int provinceId, int ownerId, IEnumerable<PopGroup> groups, int stationLevel,
-            TaxLevel taxLevel = TaxLevel.Normal)
+            Governor governor, TaxLevel taxLevel = TaxLevel.Normal)
         {
             if (groups == null)
                 throw new ArgumentNullException(nameof(groups));
@@ -51,6 +60,7 @@ namespace Census.Core.Simulation
                 throw new ArgumentException($"Province {provinceId} must have one group for each social class.",
                     nameof(groups));
 
+            Governor = governor ?? throw new ArgumentNullException(nameof(governor));
             ProvinceId = provinceId;
             OwnerId = ownerId;
             Groups = Array.AsReadOnly(ordered);
