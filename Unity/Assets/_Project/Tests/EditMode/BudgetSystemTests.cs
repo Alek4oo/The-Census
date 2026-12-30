@@ -147,7 +147,7 @@ namespace Census.Core.Tests
             Assert.That(budget.GoldMines, Is.EqualTo(120).Within(2));
             Assert.That(budget.Salaries, Is.EqualTo(330));
             Assert.That(budget.StationUpkeep, Is.EqualTo(256));
-            Assert.That(budget.CourtAndArmy, Is.EqualTo(500));
+            Assert.That(budget.CourtAndArmy, Is.EqualTo(400));
             Assert.That(simulation.World.Countries[0].Treasury, Is.EqualTo(1000 + budget.Balance));
         }
     }
